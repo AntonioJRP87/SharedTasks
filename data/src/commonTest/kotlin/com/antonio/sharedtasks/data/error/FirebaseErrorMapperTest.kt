@@ -4,7 +4,9 @@ import com.antonio.sharedtasks.domain.error.DomainError
 import dev.gitlive.firebase.firestore.FirebaseFirestoreException
 import dev.gitlive.firebase.firestore.FirestoreExceptionCode
 import kotlin.test.Test
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class FirebaseErrorMapperTest {
 
@@ -12,9 +14,13 @@ class FirebaseErrorMapperTest {
         FirebaseFirestoreException("boom", code)
 
     @Test
-    fun unavailableAndDeadlineExceededMapToNoConnection() {
+    fun unavailableMapsToNoConnection() {
         assertEquals(DomainError.NoConnection, firestore(FirestoreExceptionCode.UNAVAILABLE).toDomainError())
-        assertEquals(DomainError.NoConnection, firestore(FirestoreExceptionCode.DEADLINE_EXCEEDED).toDomainError())
+    }
+
+    @Test
+    fun deadlineExceededMapsToTimeout() {
+        assertEquals(DomainError.Timeout, firestore(FirestoreExceptionCode.DEADLINE_EXCEEDED).toDomainError())
     }
 
     @Test
@@ -39,6 +45,16 @@ class FirebaseErrorMapperTest {
 
     @Test
     fun nonFirebaseExceptionMapsToUnknown() {
-        assertEquals(DomainError.Unknown("fallo"), IllegalStateException("fallo").toDomainError())
+        assertEquals(DomainError.Unknown("failure"), IllegalStateException("failure").toDomainError())
+    }
+
+    @Test
+    fun exceptionWithoutMessageMapsToUnknownWithNullMessage() {
+        assertEquals(DomainError.Unknown(null), IllegalStateException().toDomainError())
+    }
+
+    @Test
+    fun cancellationExceptionIsRethrown() {
+        assertFailsWith<CancellationException> { CancellationException("cancelled").toDomainError() }
     }
 }

@@ -21,6 +21,9 @@ dependencies {
     debugImplementation(libs.compose.uiTooling)
 
     implementation(libs.koin.android)
+
+    // kotlinx-datetime uses java.time, which does not exist below API 26 (minSdk is 24)
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 }
 
 android {
@@ -60,6 +63,7 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }

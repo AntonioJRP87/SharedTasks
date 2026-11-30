@@ -16,6 +16,9 @@ kotlin {
         }
         minSdk = 24
 
+        // kotlinx-datetime uses java.time, which does not exist below API 26 (minSdk is 24)
+        enableCoreLibraryDesugaring = true
+
         withHostTestBuilder {
         }
 
@@ -57,6 +60,7 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.stdlib)
                 implementation(libs.kotlinx.coroutines.core)
+                api(libs.kotlinx.datetime)
                 // Add KMP dependencies here
             }
         }
@@ -94,4 +98,8 @@ kotlin {
         }
     }
 
+}
+
+dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 }

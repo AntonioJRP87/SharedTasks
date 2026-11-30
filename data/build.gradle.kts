@@ -18,6 +18,10 @@ kotlin {
         minSdk = 24
 
         withHostTestBuilder {
+        }.configure {
+            // Las clases de Android (p. ej. SparseArray, usada por el enum de códigos de Firestore)
+            // no existen en tests JVM; así devuelven valores por defecto en vez de lanzar.
+            isReturnDefaultValues = true
         }
 
         withDeviceTestBuilder {

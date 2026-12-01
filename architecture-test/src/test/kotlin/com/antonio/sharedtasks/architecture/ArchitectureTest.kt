@@ -22,10 +22,30 @@ class ArchitectureTest {
             val domain = Layer("Domain", "com.antonio.sharedtasks.domain..")
             val presentation = Layer("Presentation", "com.antonio.sharedtasks.presentation..")
             val data = Layer("Data", "com.antonio.sharedtasks.data..")
+            val designSystem = Layer("DesignSystem", "com.antonio.sharedtasks.designsystem..")
 
             domain.dependsOnNothing()
-            presentation.dependsOn(domain)
+            designSystem.dependsOnNothing()
+            presentation.dependsOn(domain, designSystem)
             data.dependsOn(domain)
+        }
+    }
+
+    @Test
+    fun designSystemDoesNotDependOnOtherLayers() {
+        Konsist.scopeFromProduction().files.withPackage("com.antonio.sharedtasks.designsystem..").assertFalse {
+            it.hasImport { koImport ->
+                koImport.name.startsWith("com.antonio.sharedtasks.domain.") ||
+                    koImport.name.startsWith("com.antonio.sharedtasks.data.") ||
+                    koImport.name.startsWith("com.antonio.sharedtasks.presentation.")
+            }
+        }
+    }
+
+    @Test
+    fun dataNotDesignSystem() {
+        Konsist.scopeFromProduction().files.withPackage("com.antonio.sharedtasks.data..").assertFalse {
+            it.hasImport { koImport -> koImport.name.startsWith("com.antonio.sharedtasks.designsystem.") }
         }
     }
 

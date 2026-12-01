@@ -1,0 +1,7 @@
+Icons in composeResources/drawable (ic_*.xml) are Material Symbols (Rounded style, weight 400,
+24 px, outlined) by Google, licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Source: https://github.com/google/material-design-icons (symbols/android/<name>/materialsymbolsrounded)
+Changes: the Android theme tint was removed and the fill color was set to black, so that the icons
+can be tinted from code.

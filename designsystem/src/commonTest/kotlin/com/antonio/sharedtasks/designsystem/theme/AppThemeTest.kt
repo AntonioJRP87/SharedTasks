@@ -12,6 +12,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.sp
 import com.antonio.sharedtasks.designsystem.ComposeTestBase
+import com.antonio.sharedtasks.designsystem.a11y.LocalReducedMotion
+import com.antonio.sharedtasks.designsystem.a11y.rememberSystemReducedMotion
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -173,6 +175,40 @@ class AppThemeTest : ComposeTestBase() {
         waitForIdle()
 
         assertEquals(appTypography(FontFamily.Default), type)
+    }
+
+    @Test
+    fun followsTheSystemReducedMotionWhenItIsNotSpecified() = runComposeUiTest {
+        var system: Boolean? = null
+        var provided: Boolean? = null
+
+        setContent {
+            system = rememberSystemReducedMotion()
+            SharedTasksTheme { provided = LocalReducedMotion.current }
+        }
+        waitForIdle()
+
+        assertEquals(system, provided)
+    }
+
+    @Test
+    fun reducedMotionCanBeSetByTheTheme() = runComposeUiTest {
+        var provided: Boolean? = null
+
+        setContent { SharedTasksTheme(darkTheme = false, reducedMotion = true) { provided = LocalReducedMotion.current } }
+        waitForIdle()
+
+        assertEquals(true, provided)
+    }
+
+    @Test
+    fun motionIsNotReducedOutsideAnyTheme() = runComposeUiTest {
+        var provided: Boolean? = null
+
+        setContent { provided = LocalReducedMotion.current }
+        waitForIdle()
+
+        assertEquals(false, provided)
     }
 
     private fun assertMaterialUsesTokens(scheme: ColorScheme?, colors: AppColors) {

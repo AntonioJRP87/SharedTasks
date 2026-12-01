@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hoja_cerrar">Cerrar</string>
+    <string name="toast_deshacer">Deshacer</string>
+    <string name="anuncio_puedes_deshacer">Puedes deshacerlo.</string>
+    <string name="persona_sin_nombre">Persona sin nombre</string>
+</resources>

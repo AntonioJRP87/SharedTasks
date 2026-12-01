@@ -9,7 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.antonio.sharedtasks.designsystem.a11y.LocalReducedMotion
 import com.antonio.sharedtasks.designsystem.a11y.rememberSystemHighContrast
+import com.antonio.sharedtasks.designsystem.a11y.rememberSystemReducedMotion
 
 internal val LocalAppColors = staticCompositionLocalOf { LightColors }
 
@@ -19,11 +21,13 @@ internal val LocalAppColors = staticCompositionLocalOf { LightColors }
  * @param darkTheme follows the system dark mode unless told otherwise.
  * @param highContrast the app's own high contrast switch. The system setting (where it exists) is
  * always taken into account as well; see [resolveHighContrast].
+ * @param reducedMotion follows the system "reduce motion" setting unless told otherwise.
  */
 @Composable
 fun SharedTasksTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     highContrast: Boolean = false,
+    reducedMotion: Boolean = rememberSystemReducedMotion(),
     content: @Composable () -> Unit,
 ) {
     val colors = resolveColors(
@@ -39,6 +43,7 @@ fun SharedTasksTheme(
     CompositionLocalProvider(
         LocalAppColors provides colors,
         LocalAppTypography provides typography,
+        LocalReducedMotion provides reducedMotion,
     ) {
         // Material3 is fed with the tokens so that its parts do not bring colors of their own.
         MaterialTheme(colorScheme = materialColorScheme(colors), content = content)

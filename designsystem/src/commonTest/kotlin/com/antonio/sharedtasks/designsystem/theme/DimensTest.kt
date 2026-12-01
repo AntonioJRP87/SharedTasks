@@ -48,6 +48,11 @@ class DimensTest {
     }
 
     @Test
+    fun controlsHaveA1dpBorder() {
+        assertEquals(1.dp, Sizes.controlBorderWidth)
+    }
+
+    @Test
     fun focusIndicatorIsA3dpOutlineWithA2dpGap() {
         assertEquals(3.dp, Sizes.focusOutline)
         assertEquals(2.dp, Sizes.focusGap)

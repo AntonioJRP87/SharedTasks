@@ -47,6 +47,9 @@ object Sizes {
     val fieldHeight = 52.dp
     val settingsRowHeight = 56.dp
     val icon = 24.dp
+
+    /** Width of the border of buttons and fields. The kit does not define it. */
+    val controlBorderWidth = 1.dp
     val focusOutline = 3.dp
     val focusGap = 2.dp
 }

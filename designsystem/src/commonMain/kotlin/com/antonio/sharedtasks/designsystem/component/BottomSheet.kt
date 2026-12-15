@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -103,12 +105,22 @@ fun BottomSheet(
                 if (alpha.value < 1f) alpha.animateTo(1f, motionSpec(reducedMotion))
             }
 
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+            // The dialog window covers the whole screen, so the platform never sees a touch as "outside":
+            // the empty part around the sheet closes it. It has no click action of its own on purpose,
+            // because screen readers already have the "Cerrar" button.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .pointerInput(Unit) { detectTapGestures(onTap = { onDismiss() }) },
+                contentAlignment = Alignment.BottomCenter,
+            ) {
                 Column(
                     modifier = modifier
                         .fillMaxWidth()
                         .graphicsLayer { this.alpha = alpha.value }
                         .clip(Radius.sheet)
+                        // Touches on the sheet itself must not reach the empty part behind it
+                        .pointerInput(Unit) { detectTapGestures { } }
                         .background(colors.sheet)
                         .semantics {
                             paneTitle = title

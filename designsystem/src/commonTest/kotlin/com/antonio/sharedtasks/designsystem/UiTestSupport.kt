@@ -67,6 +67,8 @@ internal fun ComposeUiTest.assertNoTextOverflow() {
         val results = mutableListOf<TextLayoutResult>()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(results)
         results.forEach { layout ->
+            // An empty text has nothing to cut off; on iOS an empty single-line field reports an overflow
+            if (layout.layoutInput.text.text.isEmpty()) return@forEach
             assertFalse(layout.isCutOff(), "A text does not fit in the space it was given")
         }
     }

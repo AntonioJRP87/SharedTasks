@@ -55,6 +55,10 @@ kotlin {
             implementation(project(":presentation"))
             implementation(libs.koin.core)
         }
+        // Component gallery entry point for the dev scheme; kept out of the Android build
+        iosMain.dependencies {
+            implementation(project(":designsystem"))
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
         }

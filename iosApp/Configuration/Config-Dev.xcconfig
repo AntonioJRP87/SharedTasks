@@ -1,3 +1,6 @@
 #include "Config.xcconfig"
 PRODUCT_BUNDLE_IDENTIFIER=com.antonio.sharedtasks.SharedTasks.dev
 FIREBASE_ENV=Dev
+
+// Dev builds only: lets ContentView.swift open the component gallery with the launch argument -gallery
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) GALLERY

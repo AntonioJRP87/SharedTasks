@@ -71,3 +71,9 @@ android {
         compose = true
     }
 }
+
+// After the android block, so that the dev flavor configuration already exists
+dependencies {
+    // Component gallery, only reachable from the dev flavor
+    "devImplementation"(project(":designsystem"))
+}

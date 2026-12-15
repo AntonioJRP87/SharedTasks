@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,6 +38,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -85,6 +87,8 @@ fun BottomSheet(
     val reducedMotion = LocalReducedMotion.current
     val titleFocus = remember { FocusRequester() }
     val closeText = stringResource(Res.string.hoja_cerrar)
+    // The dialog window has its own density; carry over the one of the screen so the text scale is the same inside
+    val density = LocalDensity.current
 
     // Whichever way the sheet closes, the focus goes back to what opened it
     DisposableEffect(Unit) {
@@ -92,60 +96,62 @@ fun BottomSheet(
     }
 
     Dialog(onDismissRequest = onDismiss, properties = sheetDialogProperties()) {
-        val alpha = remember { Animatable(if (reducedMotion) 1f else 0f) }
-        LaunchedEffect(Unit) {
-            titleFocus.requestFocus()
-            if (alpha.value < 1f) alpha.animateTo(1f, motionSpec(reducedMotion))
-        }
+        CompositionLocalProvider(LocalDensity provides density) {
+            val alpha = remember { Animatable(if (reducedMotion) 1f else 0f) }
+            LaunchedEffect(Unit) {
+                titleFocus.requestFocus()
+                if (alpha.value < 1f) alpha.animateTo(1f, motionSpec(reducedMotion))
+            }
 
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            Column(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { this.alpha = alpha.value }
-                    .clip(Radius.sheet)
-                    .background(colors.sheet)
-                    .semantics {
-                        paneTitle = title
-                        isTraversalGroup = true
-                    }
-                    .onPreviewKeyEvent { event ->
-                        if (event.key == Key.Escape && event.type == KeyEventType.KeyUp) {
-                            onDismiss()
-                            true
-                        } else {
-                            false
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                Column(
+                    modifier = modifier
+                        .fillMaxWidth()
+                        .graphicsLayer { this.alpha = alpha.value }
+                        .clip(Radius.sheet)
+                        .background(colors.sheet)
+                        .semantics {
+                            paneTitle = title
+                            isTraversalGroup = true
                         }
-                    }
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.l, vertical = Spacing.m),
-                verticalArrangement = Arrangement.spacedBy(Spacing.m),
-            ) {
-                // Decorative handle
-                Box(
-                    Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .size(width = 32.dp, height = 4.dp)
-                        .clip(CircleShape)
-                        .background(colors.controlBorder),
-                )
-                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
-                        BasicText(
-                            text = title,
-                            style = AppTheme.type.sheetTitle.copy(color = colors.text),
-                            modifier = Modifier
-                                .focusRequester(titleFocus)
-                                .focusable()
-                                .semantics { heading() },
-                        )
-                        if (subtitle != null) {
-                            BasicText(text = subtitle, style = AppTheme.type.secondary.copy(color = colors.textSecondary))
+                        .onPreviewKeyEvent { event ->
+                            if (event.key == Key.Escape && event.type == KeyEventType.KeyUp) {
+                                onDismiss()
+                                true
+                            } else {
+                                false
+                            }
                         }
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Spacing.l, vertical = Spacing.m),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.m),
+                ) {
+                    // Decorative handle
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .size(width = 32.dp, height = 4.dp)
+                            .clip(CircleShape)
+                            .background(colors.controlBorder),
+                    )
+                    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.xxs)) {
+                            BasicText(
+                                text = title,
+                                style = AppTheme.type.sheetTitle.copy(color = colors.text),
+                                modifier = Modifier
+                                    .focusRequester(titleFocus)
+                                    .focusable()
+                                    .semantics { heading() },
+                            )
+                            if (subtitle != null) {
+                                BasicText(text = subtitle, style = AppTheme.type.secondary.copy(color = colors.textSecondary))
+                            }
+                        }
+                        CloseButton(contentDescription = closeText, onClick = onDismiss)
                     }
-                    CloseButton(contentDescription = closeText, onClick = onDismiss)
+                    content()
                 }
-                content()
             }
         }
     }

@@ -13,6 +13,7 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -28,7 +29,10 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
@@ -67,6 +71,7 @@ class BottomSheetTest : ComposeTestBase() {
         reducedMotion: Boolean = false,
         manualClock: Boolean = false,
         keyboardInput: Boolean = true,
+        extraLines: Int = 12,
     ): Probe {
         if (manualClock) mainClock.autoAdvance = false
         setThemedContent(darkTheme = dark, fontScale = fontScale, reducedMotion = reducedMotion, keyboardInput = keyboardInput) {
@@ -84,7 +89,7 @@ class BottomSheetTest : ComposeTestBase() {
                     probe.focusManager = LocalFocusManager.current
                     BasicText("Posponer 1 día")
                     BasicText("Reasignar a mi pareja")
-                    repeat(12) { BasicText("Opción extra número $it para llenar la hoja") }
+                    repeat(extraLines) { BasicText("Opción extra número $it para llenar la hoja") }
                 }
             }
         }
@@ -193,6 +198,29 @@ class BottomSheetTest : ComposeTestBase() {
         waitForIdle()
 
         assertEquals(0, probe.dismissed)
+    }
+
+    @Test
+    fun touchingAnEmptyPartOfTheSheetDoesNotCloseIt() = runComposeUiTest {
+        val probe = openSheet(extraLines = 0)
+
+        onNodeWithTag("sheet").performTouchInput { click(Offset(width - 5f, height - 5f)) }
+        waitForIdle()
+
+        assertEquals(0, probe.dismissed)
+        onNode(hasText(title)).assertExists()
+    }
+
+    @Test
+    fun touchingOutsideTheSheetClosesIt() = runComposeUiTest {
+        // A short sheet, so that there is screen left above it
+        val probe = openSheet(extraLines = 0)
+
+        onNode(isDialog()).performTouchInput { click(Offset(width / 2f, 10f)) }
+        waitForIdle()
+
+        assertEquals(1, probe.dismissed)
+        onNode(hasText(title)).assertDoesNotExist()
     }
 
     // --- Look ---

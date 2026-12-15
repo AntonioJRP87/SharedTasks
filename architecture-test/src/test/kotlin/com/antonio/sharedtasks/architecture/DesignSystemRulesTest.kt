@@ -6,14 +6,23 @@ import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 
-/** Rules of spec 003: what the design system exposes and what its components are not allowed to contain. */
+/**
+ * Rules of specs 003 and 004: what the design system exposes and what its components and its gallery
+ * are not allowed to contain.
+ */
 class DesignSystemRulesTest {
 
     private val componentPackage = "com.antonio.sharedtasks.designsystem.component"
 
+    private val galleryPackage = "com.antonio.sharedtasks.designsystem.gallery"
+
     private val componentFiles
         get() = Konsist.scopeFromProduction().files.withPackage("$componentPackage..")
+
+    private val galleryFiles
+        get() = Konsist.scopeFromProduction().files.withPackage("$galleryPackage..")
 
     /**
      * The nine components of the design system. Two of them come with a part that goes with them:
@@ -56,6 +65,35 @@ class DesignSystemRulesTest {
         // The only literal allowed is the neutral symbol shown for a person without a name (FR-28)
         componentFiles.assertTrue { file ->
             stringLiterals(withoutComments(file.text)).all { it.isBlank() || it == "?" }
+        }
+    }
+
+    @Test
+    fun theGalleryIsNotCountedAsAComponent() {
+        val galleryComposables = Konsist.scopeFromProduction().functions()
+            .filter { it.resideInPackage("$galleryPackage..") }
+            .filter { it.isTopLevel && it.hasAnnotationWithName("Composable") && it.hasPublicOrDefaultModifier }
+            .map { it.name }
+            .toSet()
+
+        assertEquals(setOf("ComponentGallery"), galleryComposables)
+        assertFalse("ComponentGallery" in expectedComposables)
+    }
+
+    @Test
+    fun theGalleryDoesNotUseColorLiterals() {
+        val colorLiteral = Regex("""Color\(\s*(0x|\d)""")
+
+        galleryFiles.assertFalse { colorLiteral.containsMatchIn(withoutComments(it.text)) }
+    }
+
+    @Test
+    fun theGalleryDoesNotContainTextsOfItsOwn() {
+        // Empty values are not texts, and a test tag is not shown to anyone
+        val testTag = Regex("""const\s+val\s+\w*TAG\s*=\s*"[^"]*"""")
+
+        galleryFiles.assertTrue { file ->
+            stringLiterals(withoutComments(file.text).replace(testTag, "")).all { it.isBlank() }
         }
     }
 

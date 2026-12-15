@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Texts of the component gallery (development only). Samples taken from the kit's catalog where it has them. -->
+    <string name="gallery_title">Galería de componentes</string>
+    <string name="gallery_section_buttons">Botones</string>
+    <string name="gallery_section_text_field">Campo de texto</string>
+    <string name="gallery_section_chips">Chips de filtro</string>
+    <string name="gallery_section_status_labels">Etiquetas de estado</string>
+    <string name="gallery_section_task_card">Tarjeta de tarea</string>
+    <string name="gallery_section_persons">Personas</string>
+    <string name="gallery_section_switch">Interruptor</string>
+    <string name="gallery_section_bottom_sheet">Hoja inferior</string>
+    <string name="gallery_section_undo_message">Mensaje temporal</string>
+
+    <!-- In the kit's catalog -->
+    <string name="gallery_button_primary">Guardar</string>
+    <string name="gallery_button_secondary">Cancelar</string>
+    <string name="gallery_field_title_label">Título (obligatorio)</string>
+    <string name="gallery_field_title_error">Escribe un título para la tarea.</string>
+    <string name="gallery_field_date_label">Fecha límite</string>
+    <string name="gallery_field_date_helper">Formato: día/mes/año</string>
+    <string name="gallery_chip_all">Todas</string>
+    <string name="gallery_chip_mine">Mías</string>
+    <string name="gallery_chip_partner">De mi pareja</string>
+    <string name="gallery_chip_both">De ambos</string>
+    <string name="gallery_status_pending">Pendiente</string>
+    <string name="gallery_status_postponed">Pospuesta</string>
+    <string name="gallery_status_overdue">Vencida</string>
+    <string name="gallery_status_done">Hecha</string>
+    <string name="gallery_card_date">mañana</string>
+    <string name="gallery_switch_label">Recibir avisos</string>
+    <string name="gallery_sheet_title">Posponer o reasignar</string>
+    <string name="gallery_sheet_option_one_day">1 día</string>
+    <string name="gallery_sheet_option_three_days">3 días</string>
+    <string name="gallery_sheet_option_one_week">1 semana</string>
+    <string name="gallery_undo_deleted">Tarea eliminada.</string>
+
+    <!-- Only in the gallery -->
+    <string name="gallery_chip_group_label">Filtro de tareas</string>
+    <string name="gallery_task_title">Pasar la ITV del coche</string>
+    <string name="gallery_task_title_long">Renovar el seguro del hogar y revisar las coberturas de la caldera y del contenido antes de que acabe el plazo</string>
+    <string name="gallery_card_description">Pasar la ITV del coche. mañana. Pendiente.</string>
+    <string name="gallery_card_description_long">Renovar el seguro del hogar y revisar las coberturas. Vencida.</string>
+    <string name="gallery_person_alex">Álex</string>
+    <string name="gallery_person_marta">Marta</string>
+    <string name="gallery_sheet_subtitle">Pasar la ITV del coche · vence mañana</string>
+    <string name="gallery_open_sheet">Abrir la hoja</string>
+    <string name="gallery_show_message">Mostrar el mensaje</string>
+</resources>

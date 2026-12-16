@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "shared-tasks-dev",
+    "dev": "shared-tasks-dev",
+    "prod": "shared-tasks-prod"
+  }
+}

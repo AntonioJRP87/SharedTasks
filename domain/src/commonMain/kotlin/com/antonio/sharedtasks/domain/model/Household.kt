@@ -48,6 +48,7 @@ data class PersonalData(
     val profile: PersonProfile?,
     val preferences: NotificationPreferences?,
     val devices: List<Device>,
+    val inviteCode: InviteCode?,
     val household: Household,
     val tasks: List<Task>,
 )

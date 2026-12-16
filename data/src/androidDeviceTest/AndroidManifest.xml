@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Firebase emulators listen on plain HTTP. Only this test APK allows it. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Android 17 asks for this to reach the host machine (10.0.2.2), where the emulators run. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <application android:usesCleartextTraffic="true" />
+</manifest>

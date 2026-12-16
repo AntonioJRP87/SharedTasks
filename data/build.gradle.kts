@@ -17,6 +17,9 @@ kotlin {
         }
         minSdk = 24
 
+        // The domain module uses java.time (kotlinx-datetime), which does not exist below API 26
+        enableCoreLibraryDesugaring = true
+
         withHostTestBuilder {
         }.configure {
             // Las clases de Android (p. ej. SparseArray, usada por el enum de códigos de Firestore)
@@ -104,4 +107,8 @@ kotlin {
         }
     }
 
+}
+
+dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 }

@@ -17,6 +17,7 @@ import com.antonio.sharedtasks.domain.task.CompletionResult
 import com.antonio.sharedtasks.domain.task.TaskUpdate
 import com.antonio.sharedtasks.domain.task.UndoResult
 import kotlinx.coroutines.flow.Flow
+import kotlin.time.Instant
 
 /** Who is signed in. Provided by the authentication feature (KAN-43); the account id is the person's id (FR-1). */
 interface CurrentUser {
@@ -57,10 +58,10 @@ interface TaskRepository {
     suspend fun update(previous: Task, update: TaskUpdate): DomainResult<Unit>
     suspend fun complete(previous: Task, result: CompletionResult): DomainResult<Unit>
     suspend fun delete(previous: Task, deleted: Task): DomainResult<Unit>
-    suspend fun undo(result: UndoResult): DomainResult<Unit>
+    suspend fun undo(current: Task, result: UndoResult): DomainResult<Unit>
 
-    /** Removes a deleted task for good once its undo window has passed. */
-    suspend fun purge(taskId: String): DomainResult<Unit>
+    /** Removes for good, with their activity, the deleted tasks whose undo window has passed at [now]. */
+    suspend fun purgeExpired(now: Instant): DomainResult<Unit>
 }
 
 interface ActivityRepository {

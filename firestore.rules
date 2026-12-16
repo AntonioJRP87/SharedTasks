@@ -1,0 +1,121 @@
+rules_version = '2';
+
+// Security rules for SharedTasks (spec 005). Versioned on purpose: they are part of the data model.
+// Only the server (Admin SDK, which ignores these rules) writes memberships, invites, households,
+// invite codes and notices: clients never move their own household pointer (NFR-2).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+
+    function householdOf(uid) {
+      return get(/databases/$(database)/documents/memberships/$(uid)).data.householdId;
+    }
+    function hasMembership(uid) {
+      return exists(/databases/$(database)/documents/memberships/$(uid));
+    }
+    function isMember(householdId) {
+      return signedIn() && hasMembership(request.auth.uid) && householdOf(request.auth.uid) == householdId;
+    }
+    function sharesHousehold(uid) {
+      return signedIn() && hasMembership(request.auth.uid) && hasMembership(uid)
+        && householdOf(request.auth.uid) == householdOf(uid);
+    }
+
+    // Pointers and invitations: readable (own pointer only), never writable by clients.
+    match /memberships/{uid} {
+      allow get: if isUser(uid);
+      allow list, write: if false;
+    }
+    match /invites/{code} {
+      allow read, write: if false;
+    }
+
+    // Profile: the person and whoever shares the household read it; only the person writes it.
+    match /users/{uid} {
+      allow get: if isUser(uid) || sharesHousehold(uid);
+      allow list: if false;
+      allow create, update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['name', 'color'])
+        && request.resource.data.color in ['TERRACOTTA', 'TEAL', 'PURPLE', 'GRAPHITE']
+        && (!('name' in request.resource.data) || request.resource.data.name == null
+            || (request.resource.data.name is string && request.resource.data.name.size() <= 40));
+      allow delete: if false;
+
+      match /private/preferences {
+        allow read, write: if isUser(uid);
+      }
+      match /private/invite {
+        allow read: if isUser(uid);
+        allow write: if false;
+      }
+      match /devices/{deviceId} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    match /households/{householdId} {
+      allow get: if isMember(householdId);
+      allow list, write: if false;
+
+      match /tasks/{taskId} {
+        function validDeadline(d) {
+          return (d.kind == 'DAY' && d.day is string && d.day >= '2000-01-01' && d.day <= '2100-12-31')
+            || (d.kind == 'INSTANT' && d.instant is timestamp
+                && d.instant >= timestamp.date(2000, 1, 1) && d.instant <= timestamp.date(2101, 1, 1));
+        }
+        function validTask(t) {
+          return t.title is string && t.title.size() >= 1 && t.title.size() <= 100
+            && validDeadline(t.deadline)
+            && t.repeat in ['NONE', 'MONTHLY', 'YEARLY']
+            && t.status in ['PENDING', 'POSTPONED', 'DONE'];
+        }
+        function changed() {
+          return request.resource.data.diff(resource.data).affectedKeys();
+        }
+
+        allow read: if isMember(householdId);
+
+        allow create: if isMember(householdId)
+          && validTask(request.resource.data)
+          && request.resource.data.createdBy == request.auth.uid
+          && request.resource.data.deletedAt == null;
+
+        // Deleting wins over editing: a deleted task only accepts the undo (deletedAt back to null).
+        allow update: if isMember(householdId)
+          && (
+            (resource.data.deletedAt == null
+              && request.resource.data.createdBy == resource.data.createdBy
+              // Writing the same next-period task again changes at most the server times (idempotent set).
+              && (request.resource.data.createdAt == resource.data.createdAt
+                  || changed().hasOnly(['createdAt', 'updatedAt']))
+              && validTask(request.resource.data))
+            ||
+            (resource.data.deletedAt != null
+              && request.resource.data.deletedAt == null
+              && changed().hasOnly(['deletedAt', 'updatedAt']))
+          );
+
+        // Purge: only a deleted task whose undo window (10 s) has passed.
+        allow delete: if isMember(householdId)
+          && resource.data.deletedAt != null
+          && request.time > resource.data.deletedAt + duration.value(10, 's');
+
+        match /activity/{entryId} {
+          allow read: if isMember(householdId);
+          allow create: if isMember(householdId) && request.resource.data.by == request.auth.uid;
+          allow update: if false;
+          // Only removable together with a purged task.
+          allow delete: if isMember(householdId)
+            && get(/databases/$(database)/documents/households/$(householdId)/tasks/$(taskId)).data.deletedAt != null;
+        }
+
+        match /notices/{noticeId} {
+          allow read: if isMember(householdId);
+          allow write: if false;
+        }
+      }
+    }
+  }
+}

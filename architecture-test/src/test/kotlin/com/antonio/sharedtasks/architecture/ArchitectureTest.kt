@@ -70,4 +70,13 @@ class ArchitectureTest {
                     koImport.name.startsWith("org.jetbrains.compose.") || koImport.name.startsWith("platform.") }
         }
     }
+
+    @Test
+    fun domainNotFirebaseNorSerialization() {
+        Konsist.scopeFromProduction().files.withPackage("com.antonio.sharedtasks.domain..").assertFalse {
+            it.hasImport { koImport ->
+                koImport.name.startsWith("dev.gitlive.") || koImport.name.startsWith("kotlinx.serialization.")
+            }
+        }
+    }
 }

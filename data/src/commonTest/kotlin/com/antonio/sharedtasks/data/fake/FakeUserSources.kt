@@ -6,6 +6,7 @@ import com.antonio.sharedtasks.data.dto.InviteDto
 import com.antonio.sharedtasks.data.dto.NoticeDto
 import com.antonio.sharedtasks.data.dto.PreferencesDto
 import com.antonio.sharedtasks.data.dto.ProfileDto
+import com.antonio.sharedtasks.data.source.Connectivity
 import com.antonio.sharedtasks.data.source.HouseholdSource
 import com.antonio.sharedtasks.data.source.NoticeSource
 import com.antonio.sharedtasks.data.source.SourceDoc
@@ -76,6 +77,34 @@ class FakeNoticeSource : NoticeSource {
 
 class FakeHouseholdSource : HouseholdSource {
     val households = mutableMapOf<String, HouseholdDto>()
+
+    /** The pointer of each person, like the `memberships` collection. */
+    val memberships = MutableStateFlow(emptyMap<String, String>())
+
+    /** Households whose listener is refused, as the old one is after the pointer moves. */
+    val refused = mutableSetOf<String>()
+
+    private val changes = MutableStateFlow(0)
+
+    fun put(householdId: String, vararg members: String) {
+        households[householdId] = HouseholdDto(members.toList())
+        changes.value++
+    }
+
+    fun point(uid: String, householdId: String?) {
+        memberships.value = if (householdId == null) memberships.value - uid else memberships.value + (uid to householdId)
+    }
+
     override suspend fun getHousehold(householdId: String): HouseholdDto? = households[householdId]
+
+    override fun observeHousehold(householdId: String): Flow<HouseholdDto?> = changes.map {
+        check(householdId !in refused) { "permission denied" }
+        households[householdId]
+    }
+
+    override fun observeHouseholdId(uid: String): Flow<String?> = memberships.map { it[uid] }
 }
 
+class FakeConnectivity(var online: Boolean = true) : Connectivity {
+    override suspend fun isOnline(): Boolean = online
+}

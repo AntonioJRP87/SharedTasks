@@ -31,7 +31,7 @@ object EmulatorHarness {
 
     class Client(val name: String, val uid: String, val firestore: FirebaseFirestore) {
         val person = PersonId(uid)
-        val repository = TaskRepositoryImpl(FirestoreTaskSource(firestore), ConstantHousehold(HOUSEHOLD))
+        val repository = TaskRepositoryImpl(FirestoreTaskSource({ firestore }), ConstantHousehold(HOUSEHOLD))
         fun goOffline() = runBlocking { firestore.disableNetwork() }
         fun goOnline() = runBlocking { firestore.enableNetwork() }
     }
@@ -70,10 +70,11 @@ object EmulatorHarness {
             "households/$HOUSEHOLD",
             """{"fields":{"members":{"arrayValue":{"values":[{"stringValue":"${ana.uid}"},{"stringValue":"${ben.uid}"}]}}}}""",
         )
+        put("households/$HOUSEHOLD/meta/count", """{"fields":{"visible":{"integerValue":"0"}}}""")
     }
 
     // Writes with the emulator's "owner" token, which skips the security rules (only to prepare data).
-    private fun put(path: String, json: String) {
+    internal fun put(path: String, json: String) {
         val url = URL("http://$HOST:$FIRESTORE_PORT/v1/projects/$PROJECT/databases/(default)/documents/$path")
         val connection = url.openConnection() as HttpURLConnection
         try {

@@ -85,7 +85,7 @@ class TaskRepositoryImplTest {
         ok(anaPhone.create(task(), line))
 
         assertEquals(1, source.commits.size)
-        assertEquals(listOf("Create", "AddActivity"), source.commits.single().map { it::class.simpleName })
+        assertEquals(listOf("Create", "AddActivity", "Count"), source.commits.single().map { it::class.simpleName })
         assertEquals("Boiler", stored().title)
         assertEquals(ActivityKind.CREATED.name, source.activityDocs(h, "t1").getValue("a1").kind)
     }
@@ -357,4 +357,73 @@ class TaskRepositoryImplTest {
 
         assertEquals(listOf("first", "second"), activity.observeActivity("t1").first().map { it.id })
     }
+
+    // The counter of visible tasks behind the cap of 500 (006: FR-12)
+
+    private fun line(id: String) = ActivityEntry(id, ActivityKind.CREATED, ana, now)
+
+    private fun moves(): List<Int> = source.commits.last().filterIsInstance<TaskWrite.Count>().map { it.delta }
+
+    @Test
+    fun creatingCountsOneMoreInTheSameBatch() = runTest {
+        ok(anaPhone.create(task(), line("a1")))
+
+        assertEquals(listOf(1), moves())
+        assertEquals(1, source.count(h))
+    }
+
+    @Test
+    fun deletingCountsOneLessAndUndoingCountsItBack() = runTest {
+        seed(task())
+        val before = task()
+        val deleted = ok(DeleteTask(before, now))
+
+        ok(anaPhone.delete(before, deleted))
+        assertEquals(listOf(-1), moves())
+        assertEquals(0, source.count(h))
+
+        val undo = UndoAction(UndoableChange(before, deleted, now), deleted, null, now)
+        ok(anaPhone.undo(deleted, ok(undo)))
+        assertEquals(listOf(1), moves())
+        assertEquals(1, source.count(h))
+    }
+
+    @Test
+    fun theNextPeriodCountsOneMoreAndUndoingTheCompletionCountsItBack() = runTest {
+        val before = task(repeat = Repeat.MONTHLY)
+        seed(before)
+        val result = ok(CompleteTask(before, ana, "a1", now, madrid))
+
+        ok(anaPhone.complete(before, result))
+        assertEquals(listOf(1), moves())
+        assertEquals(2, source.count(h))
+
+        val undo = UndoAction(UndoableChange(before, result.completed, now, result.next), result.completed, result.next, now)
+        ok(anaPhone.undo(result.completed, ok(undo)))
+        assertEquals(listOf(-1), moves())
+        assertEquals(1, source.count(h))
+    }
+
+    @Test
+    fun completingATaskThatDoesNotRepeatOrEditingItLeavesTheCounterAlone() = runTest {
+        seed(task())
+
+        ok(anaPhone.update(task(), TaskUpdate(task().copy(title = "Gas"), emptyList())))
+        assertEquals(emptyList(), moves())
+        val current = task().copy(title = "Gas")
+        ok(anaPhone.complete(current, ok(CompleteTask(current, ana, "a2", now, madrid))))
+        assertEquals(emptyList(), moves())
+        assertEquals(1, source.count(h))
+    }
+
+    @Test
+    fun theTaskOverTheCapIsRefusedAndNothingIsWritten() = runTest {
+        source.counts[h] = 500
+
+        val result = anaPhone.create(task(), line("a1"))
+
+        assertEquals(DomainResult.Failure(DomainError.PermissionDenied), result)
+        assertTrue(source.taskDocs(h).isEmpty())
+    }
+
 }

@@ -70,6 +70,7 @@ kotlin {
                 implementation(libs.firebase.config)
                 implementation(libs.firebase.crashlytics)
                 implementation(libs.firebase.messaging)
+                implementation(libs.firebase.functions)
                 implementation(libs.koin.core)
             }
         }

@@ -30,8 +30,20 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
 
     /** Every batch received, in order, for tests that check exactly what was written. */
     val commits = mutableListOf<List<TaskWrite>>()
+    /** The counter of visible tasks of each household, kept as the server keeps it. */
+    val counts = mutableMapOf<String, Int>()
+    fun count(householdId: String) = counts[householdId] ?: 0
+
     val pendingTaskIds = mutableSetOf<String>()
     var failWith: Throwable? = null
+
+    /** Households whose listener is refused, as the old one is after the pointer moves. */
+    val refused = mutableSetOf<String>()
+
+    /** Makes every listener send what it has again, as a change of metadata does. */
+    fun refresh() {
+        changes.value++
+    }
 
     fun taskDocs(householdId: String): Map<String, TaskDto> = tasks[householdId].orEmpty().toMap()
     fun activityDocs(householdId: String, taskId: String): Map<String, ActivityDto> =
@@ -40,11 +52,15 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
     /** Puts a document in as if it was already there. */
     fun seed(householdId: String, taskId: String, dto: TaskDto) {
         tasks.getOrPut(householdId) { mutableMapOf() }[taskId] = dto
+        if (dto.deletedAt == null) counts[householdId] = count(householdId) + 1
         changes.value++
     }
 
     override fun observeTasks(householdId: String): Flow<List<SourceDoc<TaskDto>>> =
-        changes.map { taskDocs(householdId).map { (id, dto) -> SourceDoc(id, dto, id in pendingTaskIds) } }
+        changes.map {
+            check(householdId !in refused) { "permission denied" }
+            taskDocs(householdId).map { (id, dto) -> SourceDoc(id, dto, id in pendingTaskIds) }
+        }
 
     override fun observeTask(householdId: String, taskId: String): Flow<SourceDoc<TaskDto>?> =
         changes.map { taskDocs(householdId)[taskId]?.let { SourceDoc(taskId, it, taskId in pendingTaskIds) } }
@@ -57,8 +73,13 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
         commits += writes
         val newTasks = taskDocs(householdId).toMutableMap()
         val newActivity = activity.mapValues { it.value.toMutableMap() }.toMutableMap()
+        var newCount = count(householdId)
         for (write in writes) {
             when (write) {
+                is TaskWrite.Count -> {
+                    newCount += write.delta
+                    if (newCount !in 0..500) denied()
+                }
                 is TaskWrite.Create -> {
                     val existing = newTasks[write.taskId]
                     val created = write.dto.resolved()
@@ -81,6 +102,7 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
             }
         }
         tasks[householdId] = newTasks
+        counts[householdId] = newCount
         activity.clear()
         activity.putAll(newActivity)
         changes.value++

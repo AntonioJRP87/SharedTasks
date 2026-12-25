@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [develop, master]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: tests, lint and Android build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit, UI and architecture tests
+        run: ./gradlew allTests :architecture-test:test
+      - name: Android lint
+        run: ./gradlew lintAndroidMain
+      # The real Firebase files are not in the repository. A made-up one is enough to compile; the app is never run.
+      - name: Placeholder google-services.json
+        run: |
+          mkdir -p androidApp/src/dev
+          cat > androidApp/src/dev/google-services.json <<'JSON'
+          {
+            "project_info": { "project_number": "1", "project_id": "demo-sharedtasks" },
+            "client": [{
+              "client_info": {
+                "mobilesdk_app_id": "1:1:android:0000000000000000",
+                "android_client_info": { "package_name": "com.antonio.sharedtasks.dev" }
+              },
+              "api_key": [{ "current_key": "placeholder" }]
+            }],
+            "configuration_version": "1"
+          }
+          JSON
+      - name: Build Android (dev)
+        run: ./gradlew :androidApp:assembleDevDebug
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: |
+            **/build/reports/
+            **/build/snapshots/
+
+  server:
+    name: functions and Firestore rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The Firestore emulator runs on Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+      - run: npm install --global firebase-tools@15.25.1
+      - name: Cloud Functions tests
+        working-directory: functions
+        run: npm ci && npm test
+      - name: Firestore rules tests
+        working-directory: firebase-tests
+        run: npm ci && npm test
+
+  ios:
+    name: iOS framework
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Link the framework for the simulator
+        run: ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64

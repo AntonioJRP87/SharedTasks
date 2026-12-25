@@ -208,5 +208,4 @@ class UserRepositoriesTest {
 
         assertEquals(NoticeKind.PartnerReminder(LocalDate(2026, 12, 16)), kind)
     }
-
 }

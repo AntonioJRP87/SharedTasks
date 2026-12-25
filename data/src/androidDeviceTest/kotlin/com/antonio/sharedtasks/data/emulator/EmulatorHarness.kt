@@ -54,7 +54,9 @@ object EmulatorHarness {
         auth.useEmulator(HOST, AUTH_PORT)
         val firestore = Firebase.firestore(app)
         firestore.useEmulator(HOST, FIRESTORE_PORT)
-        val uid = try { auth.signInAnonymously().user!!.uid } catch (e: Throwable) {
+        val uid = try {
+            auth.signInAnonymously().user!!.uid
+        } catch (e: Throwable) {
             val probe = runCatching { (URL("http://$HOST:$AUTH_PORT/").openConnection() as HttpURLConnection).responseCode }
             throw IllegalStateException("sign-in failed; probe=$probe cause=${e.cause}", e)
         }

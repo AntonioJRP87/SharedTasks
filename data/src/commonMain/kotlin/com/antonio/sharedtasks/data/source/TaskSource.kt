@@ -5,11 +5,7 @@ import com.antonio.sharedtasks.data.dto.TaskDto
 import kotlinx.coroutines.flow.Flow
 
 /** A document read from the source, with whether its last change has not reached the server yet (FR-35). */
-data class SourceDoc<out T>(
-    val id: String,
-    val data: T,
-    val hasPendingWrites: Boolean,
-)
+data class SourceDoc<out T>(val id: String, val data: T, val hasPendingWrites: Boolean)
 
 /** Names of the task fields that can be updated one by one. */
 object TaskFields {

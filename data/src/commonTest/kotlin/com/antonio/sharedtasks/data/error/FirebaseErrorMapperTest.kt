@@ -4,15 +4,14 @@ import com.antonio.sharedtasks.domain.error.DomainError
 import dev.gitlive.firebase.firestore.FirebaseFirestoreException
 import dev.gitlive.firebase.firestore.FirestoreExceptionCode
 import dev.gitlive.firebase.functions.FunctionsExceptionCode
-import kotlin.test.Test
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class FirebaseErrorMapperTest {
 
-    private fun firestore(code: FirestoreExceptionCode) =
-        FirebaseFirestoreException("boom", code)
+    private fun firestore(code: FirestoreExceptionCode) = FirebaseFirestoreException("boom", code)
 
     @Test
     fun unavailableMapsToNoConnection() {

@@ -31,24 +31,19 @@ import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-private suspend fun <T> guarded(block: suspend () -> DomainResult<T>): DomainResult<T> =
-    try {
-        block()
-    } catch (e: Throwable) {
-        DomainResult.Failure(e.toDomainError())
-    }
+private suspend fun <T> guarded(block: suspend () -> DomainResult<T>): DomainResult<T> = try {
+    block()
+} catch (e: Throwable) {
+    DomainResult.Failure(e.toDomainError())
+}
 
 /** Profiles: anyone in the household can read name and color; only the owner writes (FR-2, FR-4). */
-class ProfileRepositoryImpl(
-    private val users: UserSource,
-    private val currentUser: CurrentUser,
-) : ProfileRepository {
+class ProfileRepositoryImpl(private val users: UserSource, private val currentUser: CurrentUser) : ProfileRepository {
 
-    override fun observeProfile(id: PersonId): Flow<Synced<PersonProfile?>> =
-        users.observeProfile(id.value).map { doc ->
-            val profile = doc?.let { (it.data.toDomain(it.id) as? DomainResult.Success)?.value }
-            Synced(profile, doc?.hasPendingWrites ?: false)
-        }
+    override fun observeProfile(id: PersonId): Flow<Synced<PersonProfile?>> = users.observeProfile(id.value).map { doc ->
+        val profile = doc?.let { (it.data.toDomain(it.id) as? DomainResult.Success)?.value }
+        Synced(profile, doc?.hasPendingWrites ?: false)
+    }
 
     override suspend fun saveProfile(profile: PersonProfile): DomainResult<Unit> {
         if (profile.id != currentUser.id) return DomainResult.Failure(DomainError.PermissionDenied)
@@ -62,16 +57,12 @@ class ProfileRepositoryImpl(
 }
 
 /** Notification preferences of the current person only: the partner never reads them (FR-4, FR-31). */
-class PreferencesRepositoryImpl(
-    private val users: UserSource,
-    private val currentUser: CurrentUser,
-) : PreferencesRepository {
+class PreferencesRepositoryImpl(private val users: UserSource, private val currentUser: CurrentUser) : PreferencesRepository {
 
-    override fun observe(): Flow<Synced<NotificationPreferences?>> =
-        users.observePreferences(currentUser.id.value).map { doc ->
-            val prefs = doc?.let { (it.data.toDomain() as? DomainResult.Success)?.value }
-            Synced(prefs, doc?.hasPendingWrites ?: false)
-        }
+    override fun observe(): Flow<Synced<NotificationPreferences?>> = users.observePreferences(currentUser.id.value).map { doc ->
+        val prefs = doc?.let { (it.data.toDomain() as? DomainResult.Success)?.value }
+        Synced(prefs, doc?.hasPendingWrites ?: false)
+    }
 
     override suspend fun save(preferences: NotificationPreferences): DomainResult<Unit> = guarded {
         users.savePreferences(currentUser.id.value, preferences.toDto())
@@ -104,20 +95,16 @@ class DeviceRepositoryImpl(
 }
 
 /** Read only: the server writes the notices (KAN-61). */
-class NoticeLogRepositoryImpl(
-    private val notices: NoticeSource,
-    private val households: HouseholdIdProvider,
-) : NoticeLogRepository {
+class NoticeLogRepositoryImpl(private val notices: NoticeSource, private val households: HouseholdIdProvider) : NoticeLogRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeNotices(taskId: String): Flow<List<NoticeRecord>> =
-        households.observeHouseholdId().flatMapLatest { householdId ->
-            if (householdId == null) {
-                flowOf(emptyList())
-            } else {
-                notices.observeNotices(householdId, taskId).map { docs ->
-                    docs.mapNotNull { (it.data.toDomain(taskId) as? DomainResult.Success)?.value }
-                }
+    override fun observeNotices(taskId: String): Flow<List<NoticeRecord>> = households.observeHouseholdId().flatMapLatest { householdId ->
+        if (householdId == null) {
+            flowOf(emptyList())
+        } else {
+            notices.observeNotices(householdId, taskId).map { docs ->
+                docs.mapNotNull { (it.data.toDomain(taskId) as? DomainResult.Success)?.value }
             }
         }
+    }
 }

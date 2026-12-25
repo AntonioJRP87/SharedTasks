@@ -103,8 +103,7 @@ class Person(name: String) {
         return HouseholdContent(Household(id, members.map(::PersonId)), records).sorted()
     }
 
-    suspend fun visibleCount(): Int =
-        db().document("${FirestorePaths.household(householdId()!!)}/meta/count").get(Source.SERVER).get("visible")
+    suspend fun visibleCount(): Int = db().document("${FirestorePaths.household(householdId()!!)}/meta/count").get(Source.SERVER).get("visible")
 }
 
 /** Same order on both sides of a comparison: neither the server nor the policy promises one. */
@@ -114,14 +113,7 @@ fun HouseholdContent.sorted() = HouseholdContent(
 )
 
 /** A task to put straight into the server, with [lines] lines of activity written by [creator]. */
-data class Seed(
-    val id: String,
-    val responsible: String,
-    val creator: String,
-    val doneBy: String? = null,
-    val deleted: Boolean = false,
-    val lines: Int = 1,
-)
+data class Seed(val id: String, val responsible: String, val creator: String, val doneBy: String? = null, val deleted: Boolean = false, val lines: Int = 1)
 
 /** Writes with the emulator's "owner" token, which skips the security rules (only to prepare data). */
 object Server {

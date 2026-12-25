@@ -153,8 +153,7 @@ class CompleteTaskTest {
 
     @Test
     fun historyListsDoneTasksFromTheMostRecentToTheOldest() {
-        fun done(id: String, at: String) =
-            task(id = id, status = TaskStatus.DONE).copy(done = DoneInfo(ana, Instant.parse(at)))
+        fun done(id: String, at: String) = task(id = id, status = TaskStatus.DONE).copy(done = DoneInfo(ana, Instant.parse(at)))
 
         val history = TaskHistory.of(
             listOf(

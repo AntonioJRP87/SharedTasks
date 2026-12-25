@@ -30,14 +30,14 @@ import com.antonio.sharedtasks.designsystem.theme.AppTheme
 import com.antonio.sharedtasks.designsystem.theme.DarkColors
 import com.antonio.sharedtasks.designsystem.theme.LightColors
 import com.antonio.sharedtasks.designsystem.theme.StatusColors
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import sharedtasks.designsystem.generated.resources.Res
 import sharedtasks.designsystem.generated.resources.ic_check
 import sharedtasks.designsystem.generated.resources.ic_error_outline
 import sharedtasks.designsystem.generated.resources.ic_schedule
 import sharedtasks.designsystem.generated.resources.ic_update
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class StatusLabelTest : ComposeTestBase() {
@@ -59,12 +59,17 @@ class StatusLabelTest : ComposeTestBase() {
     }
 
     /** One composition per case: a test can compose only once. */
-    private fun eachCase(block: ComposeUiTest.(kind: StatusKind, dark: Boolean, colors: AppColors) -> Unit) =
-        StatusKind.entries.forEach { kind ->
-            modes.forEach { (dark, colors) -> runComposeUiTest { block(kind, dark, colors) } }
-        }
+    private fun eachCase(block: ComposeUiTest.(kind: StatusKind, dark: Boolean, colors: AppColors) -> Unit) = StatusKind.entries.forEach { kind ->
+        modes.forEach { (dark, colors) -> runComposeUiTest { block(kind, dark, colors) } }
+    }
 
-    private fun ComposeUiTest.showLabel(kind: StatusKind, dark: Boolean = false, text: String = texts.getValue(kind), width: Dp? = null, fontScale: Float = 1f) {
+    private fun ComposeUiTest.showLabel(
+        kind: StatusKind,
+        dark: Boolean = false,
+        text: String = texts.getValue(kind),
+        width: Dp? = null,
+        fontScale: Float = 1f,
+    ) {
         setThemedContent(darkTheme = dark, fontScale = fontScale) {
             Box(Modifier.verticalScroll(rememberScrollState())) {
                 Box(Modifier.testTag("area").background(AppTheme.colors.background).padding(24.dp)) {

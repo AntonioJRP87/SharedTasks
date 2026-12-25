@@ -53,40 +53,41 @@ fun SharedTasksTheme(
 /** Access to the design tokens: `AppTheme.colors.primary`, `AppTheme.type.body`. */
 object AppTheme {
     val colors: AppColors
-        @Composable @ReadOnlyComposable get() = LocalAppColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalAppColors.current
     val type: AppTypography
-        @Composable @ReadOnlyComposable get() = LocalAppTypography.current
+        @Composable @ReadOnlyComposable
+        get() = LocalAppTypography.current
 }
 
-private fun materialColorScheme(colors: AppColors): ColorScheme =
-    if (colors.isDark) {
-        darkColorScheme(
-            primary = colors.primary,
-            onPrimary = colors.onPrimary,
-            primaryContainer = colors.primarySoft,
-            onPrimaryContainer = colors.text,
-            background = colors.background,
-            onBackground = colors.text,
-            surface = colors.surface,
-            onSurface = colors.text,
-            onSurfaceVariant = colors.textSecondary,
-            outline = colors.controlBorder,
-            outlineVariant = colors.border,
-            error = colors.destructive,
-        )
-    } else {
-        lightColorScheme(
-            primary = colors.primary,
-            onPrimary = colors.onPrimary,
-            primaryContainer = colors.primarySoft,
-            onPrimaryContainer = colors.text,
-            background = colors.background,
-            onBackground = colors.text,
-            surface = colors.surface,
-            onSurface = colors.text,
-            onSurfaceVariant = colors.textSecondary,
-            outline = colors.controlBorder,
-            outlineVariant = colors.border,
-            error = colors.destructive,
-        )
-    }
+private fun materialColorScheme(colors: AppColors): ColorScheme = if (colors.isDark) {
+    darkColorScheme(
+        primary = colors.primary,
+        onPrimary = colors.onPrimary,
+        primaryContainer = colors.primarySoft,
+        onPrimaryContainer = colors.text,
+        background = colors.background,
+        onBackground = colors.text,
+        surface = colors.surface,
+        onSurface = colors.text,
+        onSurfaceVariant = colors.textSecondary,
+        outline = colors.controlBorder,
+        outlineVariant = colors.border,
+        error = colors.destructive,
+    )
+} else {
+    lightColorScheme(
+        primary = colors.primary,
+        onPrimary = colors.onPrimary,
+        primaryContainer = colors.primarySoft,
+        onPrimaryContainer = colors.text,
+        background = colors.background,
+        onBackground = colors.text,
+        surface = colors.surface,
+        onSurface = colors.text,
+        onSurfaceVariant = colors.textSecondary,
+        outline = colors.controlBorder,
+        outlineVariant = colors.border,
+        error = colors.destructive,
+    )
+}

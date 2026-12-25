@@ -13,22 +13,12 @@ import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 /** The changed task and the activity lines to write with it (none if nothing changed). */
-data class TaskUpdate(
-    val task: Task,
-    val activity: List<ActivityEntry>,
-)
+data class TaskUpdate(val task: Task, val activity: List<ActivityEntry>)
 
 object PostponeTask {
 
     /** Gives the task a new deadline and marks it as postponed, noting the date change in its activity. */
-    operator fun invoke(
-        task: Task,
-        newDeadline: Deadline,
-        by: PersonId,
-        activityId: String,
-        now: Instant,
-        zone: TimeZone,
-    ): DomainResult<TaskUpdate> {
+    operator fun invoke(task: Task, newDeadline: Deadline, by: PersonId, activityId: String, now: Instant, zone: TimeZone): DomainResult<TaskUpdate> {
         if (task.deletedAt != null) return DomainResult.Failure(DomainError.NotFound)
         val check = TaskValidator.validateDeadlineEdit(task.deadline, newDeadline, now, zone)
         if (check is DomainResult.Failure) return check

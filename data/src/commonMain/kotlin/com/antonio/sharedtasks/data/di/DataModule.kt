@@ -14,10 +14,10 @@ import com.antonio.sharedtasks.data.source.Connectivity
 import com.antonio.sharedtasks.data.source.FirestoreConnectivity
 import com.antonio.sharedtasks.data.source.FirestoreHouseholdSource
 import com.antonio.sharedtasks.data.source.FirestoreLocalDataCleaner
-import com.antonio.sharedtasks.data.source.FunctionsPairingSource
 import com.antonio.sharedtasks.data.source.FirestoreNoticeSource
 import com.antonio.sharedtasks.data.source.FirestoreTaskSource
 import com.antonio.sharedtasks.data.source.FirestoreUserSource
+import com.antonio.sharedtasks.data.source.FunctionsPairingSource
 import com.antonio.sharedtasks.data.source.HouseholdIdProvider
 import com.antonio.sharedtasks.data.source.HouseholdSource
 import com.antonio.sharedtasks.data.source.LocalDataCleaner

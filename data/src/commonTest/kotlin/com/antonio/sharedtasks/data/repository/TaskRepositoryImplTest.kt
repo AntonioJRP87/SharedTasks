@@ -66,15 +66,18 @@ class TaskRepositoryImplTest {
 
     private fun <T> ok(result: DomainResult<T>): T = (result as DomainResult.Success).value
 
-    private fun seed(task: Task) = source.seed(h, task.id, task.toDto().copy(
-        createdAt = Timestamp(now.epochSeconds, 0),
-        updatedAt = Timestamp(now.epochSeconds, 0),
-    ))
+    private fun seed(task: Task) = source.seed(
+        h,
+        task.id,
+        task.toDto().copy(
+            createdAt = Timestamp(now.epochSeconds, 0),
+            updatedAt = Timestamp(now.epochSeconds, 0),
+        ),
+    )
 
     private fun stored(id: String = "t1") = source.taskDocs(h).getValue(id)
 
-    private fun lastUpdateFields(): Set<String> =
-        (source.commits.last().first { it is TaskWrite.Update } as TaskWrite.Update).fields.keys
+    private fun lastUpdateFields(): Set<String> = (source.commits.last().first { it is TaskWrite.Update } as TaskWrite.Update).fields.keys
 
     // Create (FR-14, FR-25)
 
@@ -425,5 +428,4 @@ class TaskRepositoryImplTest {
         assertEquals(DomainResult.Failure(DomainError.PermissionDenied), result)
         assertTrue(source.taskDocs(h).isEmpty())
     }
-
 }

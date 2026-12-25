@@ -4,9 +4,9 @@ import android.provider.Settings
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.antonio.sharedtasks.designsystem.ComposeTestBase
+import org.robolectric.RuntimeEnvironment
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.robolectric.RuntimeEnvironment
 
 @OptIn(ExperimentalTestApi::class)
 class ReducedMotionAndroidTest : ComposeTestBase() {

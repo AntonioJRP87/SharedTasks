@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -22,7 +23,6 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -144,9 +144,11 @@ class AllComponentsTest : ComposeTestBase() {
             // The border meets the curved end of the chip, where a pixel is only partly covered, so measure how much of
             // the way from the background to the border color the pixel has gone
             val pixel = capture("area").colorAt(b.left + 0.5f, b.midY)
-            val coverage = ((c.background.red - pixel.red) / (c.background.red - c.controlBorder.red) +
-                (c.background.green - pixel.green) / (c.background.green - c.controlBorder.green) +
-                (c.background.blue - pixel.blue) / (c.background.blue - c.controlBorder.blue)) / 3f
+            val coverage = (
+                (c.background.red - pixel.red) / (c.background.red - c.controlBorder.red) +
+                    (c.background.green - pixel.green) / (c.background.green - c.controlBorder.green) +
+                    (c.background.blue - pixel.blue) / (c.background.blue - c.controlBorder.blue)
+                ) / 3f
             assertTrue(coverage > 0.7f, "chip border color: it only goes $coverage of the way to ${c.controlBorder}")
         },
         Part("status label", { StatusLabel(StatusKind.Pending, "Pendiente", Modifier.testTag("part")) }) { c ->

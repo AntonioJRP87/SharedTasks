@@ -47,13 +47,7 @@ data class ChipPosition(val index: Int, val count: Int)
  * What the chip looks like is smaller than its touch target, which is at least the minimum size.
  */
 @Composable
-fun FilterChip(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    position: ChipPosition? = null,
-) {
+fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, position: ChipPosition? = null) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val focused by interactionSource.collectIsFocusedAsState()
@@ -121,14 +115,7 @@ fun FilterChip(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun <T> FilterChipGroup(
-    options: List<T>,
-    selected: T,
-    onSelected: (T) -> Unit,
-    optionText: (T) -> String,
-    groupLabel: String,
-    modifier: Modifier = Modifier,
-) {
+fun <T> FilterChipGroup(options: List<T>, selected: T, onSelected: (T) -> Unit, optionText: (T) -> String, groupLabel: String, modifier: Modifier = Modifier) {
     FlowRow(
         modifier = modifier
             .selectableGroup()

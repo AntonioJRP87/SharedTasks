@@ -25,6 +25,7 @@ fun nextPeriod(deadline: Deadline, repeat: Repeat, zone: TimeZone): DomainResult
     require(repeat != Repeat.NONE) { "A task that does not repeat has no next period" }
     val next = when (deadline) {
         is Deadline.DayOnly -> Deadline.DayOnly(deadline.date.plusPeriod(repeat))
+
         is Deadline.DayAndTime -> {
             val local = deadline.instant.toLocalDateTime(zone)
             val date = local.date.plusPeriod(repeat)

@@ -23,8 +23,7 @@ class SnapshotStoreTest {
 
     private fun store(update: Boolean = false) = SnapshotStore(references, output, updateRequested = update)
 
-    private fun image(argb: Int, width: Int = 20, height: Int = 20) =
-        SnapshotImage(width, height, IntArray(width * height) { argb })
+    private fun image(argb: Int, width: Int = 20, height: Int = 20) = SnapshotImage(width, height, IntArray(width * height) { argb })
 
     private val red = 0xFFFF0000.toInt()
     private val blue = 0xFF0000FF.toInt()

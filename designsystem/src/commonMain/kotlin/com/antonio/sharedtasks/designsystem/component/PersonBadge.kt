@@ -13,8 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -47,19 +47,15 @@ internal fun initialOf(name: String): String {
  * The circle is at least [size] and grows with the text size, staying a circle.
  */
 @Composable
-fun PersonBadge(
-    name: String,
-    style: PersonStyle,
-    modifier: Modifier = Modifier,
-    size: Dp = 32.dp,
-    announceName: Boolean = false,
-) {
+fun PersonBadge(name: String, style: PersonStyle, modifier: Modifier = Modifier, size: Dp = 32.dp, announceName: Boolean = false) {
     val tokens = AppTheme.colors.forPerson(style)
     val withoutName = name.isBlank()
     val noNameText = stringResource(Res.string.persona_sin_nombre)
     val semantics = when {
         withoutName -> Modifier.semantics { contentDescription = noNameText }
+
         announceName -> Modifier.semantics { contentDescription = name }
+
         // Decorative: nothing inside is read, because the name next to the circle is
         else -> Modifier.clearAndSetSemantics { }
     }

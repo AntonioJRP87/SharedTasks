@@ -28,8 +28,7 @@ object TaskValidator {
     }
 
     /** A missing or empty name is valid: it is kept as it is. */
-    fun validateName(name: String?): DomainResult<Unit> =
-        if (name != null && name.length > MAX_NAME_LENGTH) fail(DomainError.NameTooLong) else ok()
+    fun validateName(name: String?): DomainResult<Unit> = if (name != null && name.length > MAX_NAME_LENGTH) fail(DomainError.NameTooLong) else ok()
 
     /** The deadline must fall between 2000-01-01 and 2100-12-31 as seen from [zone]. */
     fun validateRange(deadline: Deadline, zone: TimeZone): DomainResult<Unit> {
@@ -44,6 +43,7 @@ object TaskValidator {
         val today = now.toLocalDateTime(zone).date
         val inThePast = when (deadline) {
             is Deadline.DayOnly -> deadline.date < today
+
             // An exact instant that has been reached is already overdue.
             is Deadline.DayAndTime -> deadline.instant <= now
         }

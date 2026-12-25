@@ -59,8 +59,7 @@ internal class Capture(private val pixels: PixelMap, private val density: Float)
 }
 
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.capture(tag: String): Capture =
-    Capture(onNodeWithTag(tag).captureToImage().toPixelMap(), density.density)
+internal fun ComposeUiTest.capture(tag: String): Capture = Capture(onNodeWithTag(tag).captureToImage().toPixelMap(), density.density)
 
 internal fun Color.isNear(other: Color, tolerance: Float = 0.03f): Boolean =
     abs(red - other.red) < tolerance && abs(green - other.green) < tolerance && abs(blue - other.blue) < tolerance

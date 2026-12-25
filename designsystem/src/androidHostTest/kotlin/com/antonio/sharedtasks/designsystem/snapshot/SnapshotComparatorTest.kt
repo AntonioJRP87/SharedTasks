@@ -9,11 +9,9 @@ class SnapshotComparatorTest {
 
     private val gray = 0xFF808080.toInt()
 
-    private fun image(width: Int, height: Int, argb: Int = gray) =
-        SnapshotImage(width, height, IntArray(width * height) { argb })
+    private fun image(width: Int, height: Int, argb: Int = gray) = SnapshotImage(width, height, IntArray(width * height) { argb })
 
-    private fun SnapshotImage.with(index: Int, argb: Int) =
-        SnapshotImage(width, height, pixels.copyOf().also { it[index] = argb })
+    private fun SnapshotImage.with(index: Int, argb: Int) = SnapshotImage(width, height, pixels.copyOf().also { it[index] = argb })
 
     @Test
     fun identicalImagesMatch() {

@@ -66,12 +66,17 @@ class ConflictsOnEmulatorTest {
     private fun activityId() = "act-${System.nanoTime()}-${ids.incrementAndGet()}"
 
     private fun task(id: String, repeat: Repeat = Repeat.NONE) = Task(
-        id, "Boiler", Deadline.DayOnly(LocalDate(2027, 3, 1)), Responsible.Person(ana.person), repeat,
-        TaskStatus.PENDING, ana.person, Clock.System.now(),
+        id,
+        "Boiler",
+        Deadline.DayOnly(LocalDate(2027, 3, 1)),
+        Responsible.Person(ana.person),
+        repeat,
+        TaskStatus.PENDING,
+        ana.person,
+        Clock.System.now(),
     )
 
-    private fun <T> ok(result: DomainResult<T>): T =
-        (result as? DomainResult.Success)?.value ?: error("Expected success but got $result")
+    private fun <T> ok(result: DomainResult<T>): T = (result as? DomainResult.Success)?.value ?: error("Expected success but got $result")
 
     /** Starts the write now (so writes of one client keep their order) and lets it finish later. */
     private fun <T> CoroutineScopeHolder.later(block: suspend () -> T): Deferred<T> =

@@ -10,9 +10,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -28,6 +25,9 @@ import sharedtasks.designsystem.generated.resources.ic_schedule
 import sharedtasks.designsystem.generated.resources.ic_update
 import sharedtasks.designsystem.generated.resources.persona_sin_nombre
 import sharedtasks.designsystem.generated.resources.toast_deshacer
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class ResourcesTest : ComposeTestBase() {

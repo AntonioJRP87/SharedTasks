@@ -18,6 +18,7 @@ import kotlin.coroutines.cancellation.CancellationException
  */
 fun Throwable.toDomainError(): DomainError = when (this) {
     is CancellationException -> throw this
+
     is FirebaseFirestoreException -> when (code) {
         FirestoreExceptionCode.UNAVAILABLE -> DomainError.NoConnection
         FirestoreExceptionCode.DEADLINE_EXCEEDED -> DomainError.Timeout
@@ -26,7 +27,9 @@ fun Throwable.toDomainError(): DomainError = when (this) {
         FirestoreExceptionCode.NOT_FOUND -> DomainError.NotFound
         else -> DomainError.Unknown(message)
     }
+
     is FirebaseFunctionsException -> functionsError(code, message)
+
     else -> DomainError.Unknown(message)
 }
 

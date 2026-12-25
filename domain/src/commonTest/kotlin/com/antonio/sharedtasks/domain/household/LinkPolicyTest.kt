@@ -36,14 +36,12 @@ class LinkPolicyTest {
         done = done,
     )
 
-    private fun line(id: String, by: PersonId?, detail: String? = null, kind: ActivityKind = ActivityKind.CREATED) =
-        ActivityEntry(id, kind, by, at, detail)
+    private fun line(id: String, by: PersonId?, detail: String? = null, kind: ActivityKind = ActivityKind.CREATED) = ActivityEntry(id, kind, by, at, detail)
 
     private fun record(id: String, responsible: Responsible, createdBy: PersonId = ana, done: DoneInfo? = null) =
         TaskRecord(task(id, responsible, createdBy, done), listOf(line("act-$id", createdBy)))
 
-    private fun home(owner: PersonId, vararg tasks: TaskRecord) =
-        HouseholdContent(Household(owner.value, listOf(owner)), tasks.toList())
+    private fun home(owner: PersonId, vararg tasks: TaskRecord) = HouseholdContent(Household(owner.value, listOf(owner)), tasks.toList())
 
     private val couple = HouseholdContent(
         Household("couple", listOf(ana, ben)),

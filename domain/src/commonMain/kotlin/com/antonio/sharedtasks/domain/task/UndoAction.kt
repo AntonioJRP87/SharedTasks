@@ -9,21 +9,20 @@ import kotlin.time.Instant
  * A gesture that can be undone: the task [before] and [after] it, when it happened ([at]) and, if marking as done
  * created the next task of a repeating series, that task ([createdNext]).
  */
-data class UndoableChange(
-    val before: Task,
-    val after: Task,
-    val at: Instant,
-    val createdNext: Task? = null,
-)
+data class UndoableChange(val before: Task, val after: Task, val at: Instant, val createdNext: Task? = null)
 
 /** The task after the undo and, if the gesture had created a next task, the id of the one to remove. */
-data class UndoResult(
-    val task: Task,
-    val deleteTaskId: String?,
-)
+data class UndoResult(val task: Task, val deleteTaskId: String?)
 
 private enum class UndoField {
-    TITLE, DEADLINE, RESPONSIBLE, REPEAT, STATUS, DONE, DELETED;
+    TITLE,
+    DEADLINE,
+    RESPONSIBLE,
+    REPEAT,
+    STATUS,
+    DONE,
+    DELETED,
+    ;
 
     // Times are assigned by the server, so for "done" and "deleted" only who or whether is compared.
     fun changed(before: Task, after: Task): Boolean = !same(before, after)
@@ -57,12 +56,7 @@ object UndoAction {
      * keep whatever the other person did. Otherwise nothing changes and the result is `UndoNotPossible`.
      * [currentNext] is the next task of the series as it is now (null if it does not exist any more).
      */
-    operator fun invoke(
-        change: UndoableChange,
-        current: Task,
-        currentNext: Task?,
-        now: Instant,
-    ): DomainResult<UndoResult> {
+    operator fun invoke(change: UndoableChange, current: Task, currentNext: Task?, now: Instant): DomainResult<UndoResult> {
         val notPossible = DomainResult.Failure(DomainError.UndoNotPossible)
         if (now > change.at + UNDO_WINDOW) return notPossible
 
@@ -81,12 +75,11 @@ object UndoAction {
     }
 
     // The creation time is set by the server, so it is not compared.
-    private fun isUntouched(current: Task, created: Task): Boolean =
-        current.title == created.title &&
-            current.deadline == created.deadline &&
-            current.responsible == created.responsible &&
-            current.repeat == created.repeat &&
-            current.status == created.status &&
-            current.done == null &&
-            current.deletedAt == null
+    private fun isUntouched(current: Task, created: Task): Boolean = current.title == created.title &&
+        current.deadline == created.deadline &&
+        current.responsible == created.responsible &&
+        current.repeat == created.repeat &&
+        current.status == created.status &&
+        current.done == null &&
+        current.deletedAt == null
 }

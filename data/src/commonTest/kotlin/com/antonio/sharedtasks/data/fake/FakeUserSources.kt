@@ -30,23 +30,33 @@ class FakeUserSource : UserSource {
     var failWith: Throwable? = null
     private val changes = MutableStateFlow(0)
 
-    private fun check() { failWith?.let { throw it } }
+    private fun check() {
+        failWith?.let { throw it }
+    }
 
-    override fun observeProfile(uid: String): Flow<SourceDoc<ProfileDto>?> =
-        changes.map { profiles[uid]?.let { SourceDoc(uid, it, pending) } }
+    override fun observeProfile(uid: String): Flow<SourceDoc<ProfileDto>?> = changes.map { profiles[uid]?.let { SourceDoc(uid, it, pending) } }
 
     override suspend fun saveProfile(uid: String, dto: ProfileDto) {
-        check(); writes += "profile:$uid"; profiles[uid] = dto; changes.value++
+        check()
+        writes += "profile:$uid"
+        profiles[uid] = dto
+        changes.value++
     }
 
     override fun observePreferences(uid: String): Flow<SourceDoc<PreferencesDto>?> =
         changes.map { preferences[uid]?.let { SourceDoc("preferences", it, pending) } }
 
     override suspend fun savePreferences(uid: String, dto: PreferencesDto) {
-        check(); writes += "preferences:$uid"; preferences[uid] = dto; changes.value++
+        check()
+        writes += "preferences:$uid"
+        preferences[uid] = dto
+        changes.value++
     }
 
-    override suspend fun getInvite(uid: String): InviteDto? { check(); return invites[uid] }
+    override suspend fun getInvite(uid: String): InviteDto? {
+        check()
+        return invites[uid]
+    }
 
     override suspend fun listDevices(uid: String): List<SourceDoc<DeviceDto>> {
         check()
@@ -54,11 +64,15 @@ class FakeUserSource : UserSource {
     }
 
     override suspend fun saveDevice(uid: String, deviceId: String, dto: DeviceDto) {
-        check(); writes += "device:$uid:$deviceId"; devices.getOrPut(uid) { mutableMapOf() }[deviceId] = dto
+        check()
+        writes += "device:$uid:$deviceId"
+        devices.getOrPut(uid) { mutableMapOf() }[deviceId] = dto
     }
 
     override suspend fun removeDevice(uid: String, deviceId: String) {
-        check(); writes += "remove:$uid:$deviceId"; devices[uid]?.remove(deviceId)
+        check()
+        writes += "remove:$uid:$deviceId"
+        devices[uid]?.remove(deviceId)
     }
 }
 

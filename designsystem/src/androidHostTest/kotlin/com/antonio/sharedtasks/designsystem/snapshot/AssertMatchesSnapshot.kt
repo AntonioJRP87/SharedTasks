@@ -19,11 +19,7 @@ internal fun defaultSnapshotStore(): SnapshotStore = SnapshotStore(
 
 /** Captures the node with [tag] and compares it with the reference called [name]. */
 @OptIn(ExperimentalTestApi::class)
-internal fun ComposeUiTest.assertMatchesSnapshot(
-    name: String,
-    tag: String,
-    store: SnapshotStore = defaultSnapshotStore(),
-) {
+internal fun ComposeUiTest.assertMatchesSnapshot(name: String, tag: String, store: SnapshotStore = defaultSnapshotStore()) {
     val pixels = onNodeWithTag(tag).captureToImage().toPixelMap()
     store.verify(name, SnapshotImage(pixels.width, pixels.height, pixels.buffer.copyOf()))
 }

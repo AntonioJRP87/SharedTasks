@@ -30,6 +30,7 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
 
     /** Every batch received, in order, for tests that check exactly what was written. */
     val commits = mutableListOf<List<TaskWrite>>()
+
     /** The counter of visible tasks of each household, kept as the server keeps it. */
     val counts = mutableMapOf<String, Int>()
     fun count(householdId: String) = counts[householdId] ?: 0
@@ -46,8 +47,7 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
     }
 
     fun taskDocs(householdId: String): Map<String, TaskDto> = tasks[householdId].orEmpty().toMap()
-    fun activityDocs(householdId: String, taskId: String): Map<String, ActivityDto> =
-        activity["$householdId/$taskId"].orEmpty().toMap()
+    fun activityDocs(householdId: String, taskId: String): Map<String, ActivityDto> = activity["$householdId/$taskId"].orEmpty().toMap()
 
     /** Puts a document in as if it was already there. */
     fun seed(householdId: String, taskId: String, dto: TaskDto) {
@@ -56,11 +56,10 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
         changes.value++
     }
 
-    override fun observeTasks(householdId: String): Flow<List<SourceDoc<TaskDto>>> =
-        changes.map {
-            check(householdId !in refused) { "permission denied" }
-            taskDocs(householdId).map { (id, dto) -> SourceDoc(id, dto, id in pendingTaskIds) }
-        }
+    override fun observeTasks(householdId: String): Flow<List<SourceDoc<TaskDto>>> = changes.map {
+        check(householdId !in refused) { "permission denied" }
+        taskDocs(householdId).map { (id, dto) -> SourceDoc(id, dto, id in pendingTaskIds) }
+    }
 
     override fun observeTask(householdId: String, taskId: String): Flow<SourceDoc<TaskDto>?> =
         changes.map { taskDocs(householdId)[taskId]?.let { SourceDoc(taskId, it, taskId in pendingTaskIds) } }
@@ -80,6 +79,7 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
                     newCount += write.delta
                     if (newCount !in 0..500) denied()
                 }
+
                 is TaskWrite.Create -> {
                     val existing = newTasks[write.taskId]
                     val created = write.dto.resolved()
@@ -87,12 +87,14 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
                     if (existing != null && existing.withoutTimes() != created.withoutTimes()) denied()
                     if (existing == null) newTasks[write.taskId] = created
                 }
+
                 is TaskWrite.Update -> {
                     val existing = newTasks[write.taskId] ?: throw FirebaseFirestoreException("missing", FirestoreExceptionCode.NOT_FOUND)
                     // A deleted task only accepts being brought back; any other edit loses to the deletion.
                     if (existing.deletedAt != null && !write.isRestore()) denied()
                     newTasks[write.taskId] = write.fields.entries.fold(existing) { dto, (field, value) -> dto.with(field, value) }
                 }
+
                 is TaskWrite.AddActivity -> {
                     if (newTasks[write.taskId] == null) throw FirebaseFirestoreException("missing", FirestoreExceptionCode.NOT_FOUND)
                     val lines = newActivity.getOrPut("$householdId/${write.taskId}") { mutableMapOf() }
@@ -126,7 +128,8 @@ class FakeTaskSource(var serverSeconds: Long = 1_800_000_000) : TaskSource {
 
     private fun BaseTimestamp?.resolved(): BaseTimestamp? = if (this == Timestamp.ServerTimestamp) Timestamp(serverSeconds, 0) else this
 
-    private fun TaskDto.resolved() = copy(createdAt = createdAt.resolved(), updatedAt = updatedAt.resolved(), doneAt = doneAt.resolved(), deletedAt = deletedAt.resolved())
+    private fun TaskDto.resolved() =
+        copy(createdAt = createdAt.resolved(), updatedAt = updatedAt.resolved(), doneAt = doneAt.resolved(), deletedAt = deletedAt.resolved())
 
     private fun Any?.asTime(): BaseTimestamp? = when (this) {
         null -> null

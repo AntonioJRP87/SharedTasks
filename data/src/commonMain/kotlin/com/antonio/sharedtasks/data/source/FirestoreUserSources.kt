@@ -20,9 +20,7 @@ import kotlinx.serialization.DeserializationStrategy
 private fun <T> DocumentSnapshot.readOrNull(strategy: DeserializationStrategy<T>): SourceDoc<T>? =
     runCatching { SourceDoc(id, data(strategy, ServerTimestampBehavior.ESTIMATE), metadata.hasPendingWrites) }.getOrNull()
 
-class FirestoreUserSource(
-    private val db: () -> FirebaseFirestore = { Firebase.firestore },
-) : UserSource {
+class FirestoreUserSource(private val db: () -> FirebaseFirestore = { Firebase.firestore }) : UserSource {
 
     // Asked for each time: clearing the cache shuts the instance down (FirestoreLocalDataCleaner).
     private val firestore get() = db()
@@ -60,9 +58,7 @@ class FirestoreUserSource(
     }
 }
 
-class FirestoreNoticeSource(
-    private val db: () -> FirebaseFirestore = { Firebase.firestore },
-) : NoticeSource {
+class FirestoreNoticeSource(private val db: () -> FirebaseFirestore = { Firebase.firestore }) : NoticeSource {
 
     // Asked for each time: clearing the cache shuts the instance down (FirestoreLocalDataCleaner).
     private val firestore get() = db()
@@ -71,9 +67,7 @@ class FirestoreNoticeSource(
             .map { snapshot -> snapshot.documents.mapNotNull { it.readOrNull(NoticeDto.serializer()) } }
 }
 
-class FirestoreHouseholdSource(
-    private val db: () -> FirebaseFirestore = { Firebase.firestore },
-) : HouseholdSource {
+class FirestoreHouseholdSource(private val db: () -> FirebaseFirestore = { Firebase.firestore }) : HouseholdSource {
 
     // Asked for each time: clearing the cache shuts the instance down (FirestoreLocalDataCleaner).
     private val firestore get() = db()
@@ -82,12 +76,10 @@ class FirestoreHouseholdSource(
         return if (doc.exists) doc.readOrNull(HouseholdDto.serializer())?.data else null
     }
 
-    override fun observeHousehold(householdId: String): Flow<HouseholdDto?> =
-        firestore.document(FirestorePaths.household(householdId)).snapshots
-            .map { if (it.exists) it.readOrNull(HouseholdDto.serializer())?.data else null }
+    override fun observeHousehold(householdId: String): Flow<HouseholdDto?> = firestore.document(FirestorePaths.household(householdId)).snapshots
+        .map { if (it.exists) it.readOrNull(HouseholdDto.serializer())?.data else null }
 
     // Metadata changes too: when the connection comes back, the server confirming that there is no pointer is an event.
-    override fun observeHouseholdId(uid: String): Flow<String?> =
-        firestore.document(FirestorePaths.membership(uid)).snapshots(includeMetadataChanges = true)
-            .map { if (it.exists) it.readOrNull(MembershipDto.serializer())?.data?.householdId else null }
+    override fun observeHouseholdId(uid: String): Flow<String?> = firestore.document(FirestorePaths.membership(uid)).snapshots(includeMetadataChanges = true)
+        .map { if (it.exists) it.readOrNull(MembershipDto.serializer())?.data?.householdId else null }
 }

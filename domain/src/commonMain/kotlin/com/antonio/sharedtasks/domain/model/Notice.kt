@@ -24,10 +24,4 @@ sealed interface NoticeKind {
 }
 
 /** A notice already sent to [person] for [taskId]; [dueKey] identifies the deadline it was sent for. */
-data class NoticeRecord(
-    val taskId: String,
-    val person: PersonId,
-    val kind: NoticeKind,
-    val dueKey: String,
-    val sentAt: Instant,
-)
+data class NoticeRecord(val taskId: String, val person: PersonId, val kind: NoticeKind, val dueKey: String, val sentAt: Instant)

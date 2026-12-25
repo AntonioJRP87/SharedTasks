@@ -11,9 +11,9 @@ import kotlin.test.assertTrue
 class ArchitectureTest {
     @Test
     fun showFilesFromProject() {
-       assertTrue {
-           Konsist.scopeFromProject().files.isNotEmpty()
-       }
+        assertTrue {
+            Konsist.scopeFromProject().files.isNotEmpty()
+        }
     }
 
     @Test
@@ -52,7 +52,7 @@ class ArchitectureTest {
     @Test
     fun presentationNotData() {
         Konsist.scopeFromProduction().files.withPackage("com.antonio.sharedtasks.presentation..").assertFalse {
-            it.hasImport{ koImport -> koImport.name.startsWith("com.antonio.sharedtasks.data.")}
+            it.hasImport { koImport -> koImport.name.startsWith("com.antonio.sharedtasks.data.") }
         }
     }
 
@@ -66,8 +66,10 @@ class ArchitectureTest {
     @Test
     fun domainNotDependencies() {
         Konsist.scopeFromProduction().files.withPackage("com.antonio.sharedtasks.domain..").assertFalse {
-            it.hasImport { koImport -> koImport.name.startsWith("android.") || koImport.name.startsWith("androidx.") ||
-                    koImport.name.startsWith("org.jetbrains.compose.") || koImport.name.startsWith("platform.") }
+            it.hasImport { koImport ->
+                koImport.name.startsWith("android.") || koImport.name.startsWith("androidx.") ||
+                    koImport.name.startsWith("org.jetbrains.compose.") || koImport.name.startsWith("platform.")
+            }
         }
     }
 

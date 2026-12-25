@@ -15,8 +15,4 @@ value class PersonId(val value: String) {
 enum class PersonColor { PURPLE, TERRACOTTA, TEAL, GRAPHITE }
 
 /** The profile other members of the household can see. A missing or empty [name] is kept as is. */
-data class PersonProfile(
-    val id: PersonId,
-    val name: String?,
-    val color: PersonColor,
-)
+data class PersonProfile(val id: PersonId, val name: String?, val color: PersonColor)

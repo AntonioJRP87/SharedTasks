@@ -1,4 +1,3 @@
 package com.antonio.sharedtasks.presentation
 
-class PersonScreen {
-}
+class PersonScreen

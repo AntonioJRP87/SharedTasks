@@ -13,22 +13,18 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-class ActivityRepositoryImpl(
-    private val source: TaskSource,
-    private val households: HouseholdIdProvider,
-) : ActivityRepository {
+class ActivityRepositoryImpl(private val source: TaskSource, private val households: HouseholdIdProvider) : ActivityRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    override fun observeActivity(taskId: String): Flow<List<ActivityEntry>> =
-        households.observeHouseholdId().flatMapLatest { householdId ->
-            if (householdId == null) {
-                flowOf(emptyList())
-            } else {
-                source.observeActivity(householdId, taskId).map { docs ->
-                    ActivityPolicy.chronological(
-                        docs.mapNotNull { (it.data.toDomain(it.id) as? DomainResult.Success)?.value },
-                    )
-                }
+    override fun observeActivity(taskId: String): Flow<List<ActivityEntry>> = households.observeHouseholdId().flatMapLatest { householdId ->
+        if (householdId == null) {
+            flowOf(emptyList())
+        } else {
+            source.observeActivity(householdId, taskId).map { docs ->
+                ActivityPolicy.chronological(
+                    docs.mapNotNull { (it.data.toDomain(it.id) as? DomainResult.Success)?.value },
+                )
             }
         }
+    }
 }

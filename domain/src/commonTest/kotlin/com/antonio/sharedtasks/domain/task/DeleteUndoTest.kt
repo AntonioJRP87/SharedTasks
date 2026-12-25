@@ -49,8 +49,7 @@ class DeleteUndoTest {
 
     private fun <T> ok(result: DomainResult<T>): T = (result as DomainResult.Success).value
 
-    private fun undoable(before: Task, after: Task, next: Task? = null) =
-        UndoableChange(before = before, after = after, at = t0, createdNext = next)
+    private fun undoable(before: Task, after: Task, next: Task? = null) = UndoableChange(before = before, after = after, at = t0, createdNext = next)
 
     // Delete (FR-23)
 

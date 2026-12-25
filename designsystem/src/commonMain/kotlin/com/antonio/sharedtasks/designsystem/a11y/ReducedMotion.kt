@@ -25,12 +25,11 @@ val LocalReducedMotion = staticCompositionLocalOf { false }
  * or no animation at all when [reducedMotion] is on. Components that would otherwise slide or move
  * should fade instead, or simply not animate.
  */
-fun <T> motionSpec(reducedMotion: Boolean, durationMillis: Int = Motion.SHORT_MS): FiniteAnimationSpec<T> =
-    if (reducedMotion) {
-        snap()
-    } else {
-        tween(
-            durationMillis = durationMillis.coerceIn(Motion.SHORT_MS, Motion.MEDIUM_MS),
-            easing = FastOutSlowInEasing,
-        )
-    }
+fun <T> motionSpec(reducedMotion: Boolean, durationMillis: Int = Motion.SHORT_MS): FiniteAnimationSpec<T> = if (reducedMotion) {
+    snap()
+} else {
+    tween(
+        durationMillis = durationMillis.coerceIn(Motion.SHORT_MS, Motion.MEDIUM_MS),
+        easing = FastOutSlowInEasing,
+    )
+}

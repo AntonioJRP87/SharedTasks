@@ -16,12 +16,11 @@ object DeleteTask {
      * Marks the task as deleted at [now]. It is kept only for the [UNDO_WINDOW] and then purged.
      * A repeating task does not create its next period when deleted.
      */
-    operator fun invoke(task: Task, now: Instant): DomainResult<Task> =
-        if (task.deletedAt != null) {
-            DomainResult.Failure(DomainError.NotFound)
-        } else {
-            DomainResult.Success(task.copy(deletedAt = now))
-        }
+    operator fun invoke(task: Task, now: Instant): DomainResult<Task> = if (task.deletedAt != null) {
+        DomainResult.Failure(DomainError.NotFound)
+    } else {
+        DomainResult.Success(task.copy(deletedAt = now))
+    }
 }
 
 object TaskList {

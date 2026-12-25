@@ -80,11 +80,19 @@ internal fun GallerySection(title: String, content: @Composable ColumnScope.() -
 }
 
 @Composable internal fun sectionButtons() = stringResource(Res.string.gallery_section_buttons)
+
 @Composable internal fun sectionTextField() = stringResource(Res.string.gallery_section_text_field)
+
 @Composable internal fun sectionChips() = stringResource(Res.string.gallery_section_chips)
+
 @Composable internal fun sectionStatusLabels() = stringResource(Res.string.gallery_section_status_labels)
+
 @Composable internal fun sectionTaskCard() = stringResource(Res.string.gallery_section_task_card)
+
 @Composable internal fun sectionPersons() = stringResource(Res.string.gallery_section_persons)
+
 @Composable internal fun sectionSwitch() = stringResource(Res.string.gallery_section_switch)
+
 @Composable internal fun sectionBottomSheet() = stringResource(Res.string.gallery_section_bottom_sheet)
+
 @Composable internal fun sectionUndoMessage() = stringResource(Res.string.gallery_section_undo_message)

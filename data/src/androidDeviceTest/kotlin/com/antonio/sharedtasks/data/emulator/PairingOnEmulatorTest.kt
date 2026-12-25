@@ -35,8 +35,7 @@ import kotlin.time.measureTimedValue
  */
 class PairingOnEmulatorTest {
 
-    private fun <T> ok(result: DomainResult<T>): T =
-        (result as? DomainResult.Success)?.value ?: error("Expected success but got $result")
+    private fun <T> ok(result: DomainResult<T>): T = (result as? DomainResult.Success)?.value ?: error("Expected success but got $result")
 
     private fun request() = RequestId("r-${System.nanoTime()}")
 

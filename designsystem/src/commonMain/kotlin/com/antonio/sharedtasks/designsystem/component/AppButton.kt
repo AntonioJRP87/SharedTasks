@@ -1,6 +1,5 @@
 package com.antonio.sharedtasks.designsystem.component
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -48,13 +47,7 @@ enum class ButtonStyle {
  * are derived from existing tokens.
  */
 @Composable
-fun AppButton(
-    text: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    style: ButtonStyle = ButtonStyle.Primary,
-    enabled: Boolean = true,
-) {
+fun AppButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, style: ButtonStyle = ButtonStyle.Primary, enabled: Boolean = true) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val look = buttonLook(style, enabled, pressed, AppTheme.colors)
@@ -90,16 +83,16 @@ fun AppButton(
 
 private class ButtonLook(val container: Color, val content: Color, val outline: ControlOutline?)
 
-private fun buttonLook(style: ButtonStyle, enabled: Boolean, pressed: Boolean, colors: AppColors): ButtonLook =
-    when (style) {
-        ButtonStyle.Primary -> when {
-            !enabled -> ButtonLook(colors.border, colors.controlBorder, outline = null)
-            pressed -> ButtonLook(colors.primaryPressed, colors.onPrimary, outline = null)
-            else -> ButtonLook(colors.primary, colors.onPrimary, outline = null)
-        }
-        ButtonStyle.Secondary -> when {
-            !enabled -> ButtonLook(Color.Transparent, colors.controlBorder, ControlOutline(colors.controlBorder, dashed = true))
-            pressed -> ButtonLook(colors.border, colors.text, ControlOutline(colors.controlBorder, dashed = false))
-            else -> ButtonLook(colors.surface, colors.text, ControlOutline(colors.controlBorder, dashed = false))
-        }
+private fun buttonLook(style: ButtonStyle, enabled: Boolean, pressed: Boolean, colors: AppColors): ButtonLook = when (style) {
+    ButtonStyle.Primary -> when {
+        !enabled -> ButtonLook(colors.border, colors.controlBorder, outline = null)
+        pressed -> ButtonLook(colors.primaryPressed, colors.onPrimary, outline = null)
+        else -> ButtonLook(colors.primary, colors.onPrimary, outline = null)
     }
+
+    ButtonStyle.Secondary -> when {
+        !enabled -> ButtonLook(Color.Transparent, colors.controlBorder, ControlOutline(colors.controlBorder, dashed = true))
+        pressed -> ButtonLook(colors.border, colors.text, ControlOutline(colors.controlBorder, dashed = false))
+        else -> ButtonLook(colors.surface, colors.text, ControlOutline(colors.controlBorder, dashed = false))
+    }
+}

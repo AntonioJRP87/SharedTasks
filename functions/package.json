@@ -1,0 +1,21 @@
+{
+  "name": "sharedtasks-functions",
+  "private": true,
+  "main": "lib/src/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && firebase emulators:exec --config ../firebase.json --only firestore,auth --project demo-sharedtasks \"npm run test:run\"",
+    "test:run": "node --test --test-concurrency=1 \"lib/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

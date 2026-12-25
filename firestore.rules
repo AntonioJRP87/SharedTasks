@@ -59,7 +59,25 @@ service cloud.firestore {
       allow get: if isMember(householdId);
       allow list, write: if false;
 
+      // The number of tasks that are not deleted, kept for the cap of 500 (006: FR-12). The server makes it with the
+      // household; members only move it by one, together with the task they create, delete or bring back.
+      match /meta/count {
+        allow get: if isMember(householdId);
+        allow update: if isMember(householdId)
+          && request.resource.data.keys().hasOnly(['visible'])
+          && request.resource.data.visible is int
+          && request.resource.data.visible >= 0
+          && request.resource.data.visible <= 500
+          && (request.resource.data.visible == resource.data.visible + 1
+              || request.resource.data.visible == resource.data.visible - 1);
+      }
+
       match /tasks/{taskId} {
+        // Whether the batch being written moves the counter by exactly `delta`.
+        function countMoves(delta) {
+          let path = /databases/$(database)/documents/households/$(householdId)/meta/count;
+          return getAfter(path).data.visible == get(path).data.visible + delta;
+        }
         function validDeadline(d) {
           return (d.kind == 'DAY' && d.day is string && d.day >= '2000-01-01' && d.day <= '2100-12-31')
             || (d.kind == 'INSTANT' && d.instant is timestamp
@@ -80,7 +98,8 @@ service cloud.firestore {
         allow create: if isMember(householdId)
           && validTask(request.resource.data)
           && request.resource.data.createdBy == request.auth.uid
-          && request.resource.data.deletedAt == null;
+          && request.resource.data.deletedAt == null
+          && countMoves(1);
 
         // Deleting wins over editing: a deleted task only accepts the undo (deletedAt back to null).
         allow update: if isMember(householdId)
@@ -90,11 +109,17 @@ service cloud.firestore {
               // Writing the same next-period task again changes at most the server times (idempotent set).
               && (request.resource.data.createdAt == resource.data.createdAt
                   || changed().hasOnly(['createdAt', 'updatedAt']))
-              && validTask(request.resource.data))
+              && validTask(request.resource.data)
+              // Deleting takes one from the counter. Editing what a task says cannot move it; completing can, since
+              // it may create the next period in the same batch.
+              && (request.resource.data.deletedAt == null
+                  ? (!changed().hasAny(['title', 'deadline', 'responsible', 'repeat']) || countMoves(0))
+                  : countMoves(-1)))
             ||
             (resource.data.deletedAt != null
               && request.resource.data.deletedAt == null
-              && changed().hasOnly(['deletedAt', 'updatedAt']))
+              && changed().hasOnly(['deletedAt', 'updatedAt'])
+              && countMoves(1))
           );
 
         // Purge: only a deleted task whose undo window (10 s) has passed.

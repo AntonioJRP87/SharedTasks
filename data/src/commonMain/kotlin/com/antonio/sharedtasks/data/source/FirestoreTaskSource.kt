@@ -19,8 +19,11 @@ import kotlinx.coroutines.flow.map
  * Documents are read with local estimates for pending server times, so a change made offline shows at once.
  */
 class FirestoreTaskSource(
-    private val firestore: FirebaseFirestore = Firebase.firestore,
+    private val db: () -> FirebaseFirestore = { Firebase.firestore },
 ) : TaskSource {
+
+    // Asked for each time: clearing the cache shuts the instance down (FirestoreLocalDataCleaner).
+    private val firestore get() = db()
 
     private fun tasks(householdId: String): CollectionReference = firestore.collection(FirestorePaths.tasks(householdId))
 
@@ -60,6 +63,9 @@ class FirestoreTaskSource(
                 is TaskWrite.Create -> batch.set(task(householdId, write.taskId), TaskDto.serializer(), write.dto)
                 is TaskWrite.AddActivity ->
                     batch.set(activity(householdId, write.taskId).document(write.entryId), ActivityDto.serializer(), write.dto)
+                is TaskWrite.Count -> batch.updateFields(firestore.document(FirestorePaths.taskCount(householdId))) {
+                    "visible" to FieldValue.increment(write.delta)
+                }
                 is TaskWrite.Update -> batch.updateFields(task(householdId, write.taskId)) {
                     for ((field, value) in write.fields) {
                         when (value) {

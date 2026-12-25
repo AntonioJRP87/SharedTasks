@@ -210,4 +210,130 @@ class LinkPolicyTest {
             LinkPolicy.afterAccountDeleted(couple, leaving = PersonId("stranger"), newHouseholdId = "x"),
         )
     }
+
+    // Deleted tasks are not carried over (FR-30)
+
+    private fun deleted(id: String, responsible: Responsible, deletedAt: Instant = at) =
+        TaskRecord(task(id, responsible).copy(deletedAt = deletedAt), listOf(line("act-$id", ana)))
+
+    @Test
+    fun linkingDoesNotCarryOverATaskDeletedInsideItsUndoWindow() {
+        val owner = home(ana, record("a1", Responsible.Person(ana)), deleted("a-gone", Responsible.Person(ana)))
+        val requester = home(ben, deleted("b-gone", Responsible.Person(ben)))
+
+        val linked = ok(LinkPolicy.link(owner, requester, "new"))
+
+        assertEquals(listOf("a1"), linked.tasks.map { it.task.id })
+    }
+
+    @Test
+    fun linkingDoesNotCarryOverATaskDeletedLongAgoThatIsAwaitingThePurge() {
+        val owner = home(ana, deleted("old", Responsible.Person(ana), deletedAt = Instant.parse("2026-01-01T00:00:00Z")))
+
+        assertEquals(emptyList(), ok(LinkPolicy.link(owner, home(ben), "new")).tasks)
+    }
+
+    @Test
+    fun unlinkingDoesNotCopyDeletedTasksToAnyone() {
+        val withDeleted = couple.copy(
+            tasks = couple.tasks + deleted("a-gone", Responsible.Person(ana)) + deleted("both-gone", Responsible.Both),
+        )
+
+        val result = ok(LinkPolicy.unlink(withDeleted) { "home-${it.value}" })
+
+        for (person in listOf(ana, ben)) assertTrue(result.getValue(person).tasks.none { it.task.deletedAt != null })
+    }
+
+    @Test
+    fun deletingAnAccountDoesNotKeepDeletedTasks() {
+        val withDeleted = couple.copy(tasks = couple.tasks + deleted("b-gone", Responsible.Person(ben)) + deleted("both-gone", Responsible.Both))
+
+        val kept = ok(LinkPolicy.afterAccountDeleted(withDeleted, leaving = ana, newHouseholdId = "after"))!!
+
+        assertTrue(kept.tasks.none { it.task.deletedAt != null })
+    }
+
+    // Tasks with the same id in both households (FR-14)
+
+    private fun ids(content: HouseholdContent) = content.tasks.map { it.task.id }
+
+    @Test
+    fun twoTasksWithTheSameIdAreBothKeptTheSecondOneWithTheOwnerOfItInItsId() {
+        val owner = home(ana, record("t1", Responsible.Person(ana)))
+        val requester = home(ben, record("t1", Responsible.Person(ben), createdBy = ben))
+
+        val linked = ok(LinkPolicy.link(owner, requester, "new"))
+
+        assertEquals(listOf("t1", "t1-ben"), ids(linked))
+        assertEquals(Responsible.Person(ana), linked.tasks[0].task.responsible)
+        assertEquals(Responsible.Person(ben), linked.tasks[1].task.responsible)
+        assertEquals(owner.tasks[0].activity, linked.tasks[0].activity)
+        assertEquals(requester.tasks[0].activity, linked.tasks[1].activity)
+    }
+
+    @Test
+    fun theFirstHouseholdKeepsItsIdsEvenWhenTheOtherOneIsTheOneThatCollides() {
+        val owner = home(ana, record("t1", Responsible.Person(ana)), record("t2", Responsible.Person(ana)))
+        val requester = home(ben, record("t1", Responsible.Person(ben)))
+
+        assertEquals(listOf("t1", "t2", "t1-ben"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
+
+    @Test
+    fun whenOneIdCollidesAllTheTasksOfThatHouseholdTakeTheSuffix() {
+        val owner = home(ana, record("t1", Responsible.Person(ana)))
+        val requester = home(ben, record("t1", Responsible.Person(ben)), record("t2", Responsible.Person(ben)))
+
+        assertEquals(listOf("t1", "t1-ben", "t2-ben"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
+
+    @Test
+    fun aRepeatingSeriesStaysTogetherUnderTheSameRoot() {
+        val owner = home(ana, record("x__3", Responsible.Person(ana)))
+        val requester = home(ben, record("x__1", Responsible.Person(ben)), record("x__2", Responsible.Person(ben)))
+
+        assertEquals(listOf("x__3", "x-ben__1", "x-ben__2"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
+
+    @Test
+    fun aRootThatIsTheWholeIdCollidesWithItsOwnSeries() {
+        val owner = home(ana, record("x", Responsible.Person(ana)))
+        val requester = home(ben, record("x__4", Responsible.Person(ben)))
+
+        assertEquals(listOf("x", "x-ben__4"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
+
+    @Test
+    fun tasksOfTheSameHouseholdSharingARootDoNotCollideAmongThemselves() {
+        val owner = home(ana, record("x", Responsible.Person(ana)), record("x__1", Responsible.Person(ana)))
+        val requester = home(ben, record("y", Responsible.Person(ben)))
+
+        assertEquals(listOf("x", "x__1", "y"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
+
+    @Test
+    fun aDeletedTaskDoesNotMakeTheOtherOneChangeItsId() {
+        val owner = home(ana, deleted("t1", Responsible.Person(ana)))
+        val requester = home(ben, record("t1", Responsible.Person(ben)))
+
+        assertEquals(listOf("t1"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
+
+    @Test
+    fun theIdsAfterTheSuffixAreAllDifferent() {
+        val owner = home(ana, record("t1", Responsible.Person(ana)), record("t1__1", Responsible.Person(ana)))
+        val requester = home(ben, record("t1", Responsible.Person(ben)), record("t1__1", Responsible.Person(ben)))
+
+        val all = ids(ok(LinkPolicy.link(owner, requester, "new")))
+
+        assertEquals(4, all.toSet().size)
+    }
+
+    @Test
+    fun aSuffixThatIsNotOnlyDigitsIsNotASeries() {
+        val owner = home(ana, record("x", Responsible.Person(ana)))
+        val requester = home(ben, record("x__1a", Responsible.Person(ben)), record("x__", Responsible.Person(ben)))
+
+        assertEquals(listOf("x", "x__1a", "x__"), ids(ok(LinkPolicy.link(owner, requester, "new"))))
+    }
 }

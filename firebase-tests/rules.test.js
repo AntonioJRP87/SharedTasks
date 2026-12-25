@@ -1,6 +1,7 @@
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp, writeBatch, increment } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import { before, after, beforeEach, describe, test } from 'node:test';
 
 let env;
@@ -16,6 +17,19 @@ const task = (over = {}) => ({
   doneBy: null, doneAt: null, deletedAt: null, ...over,
 });
 const stored = (over = {}) => task({ createdAt: Timestamp.fromMillis(1000), updatedAt: Timestamp.fromMillis(1000), ...over });
+
+const count = `households/${H}/meta/count`;
+/** The writes of `fill` and the move of the counter, in one batch, as the app makes them. */
+const counted = (db, delta, fill) => {
+  const batch = writeBatch(db);
+  fill(batch, db);
+  batch.update(doc(db, count), { visible: increment(delta) });
+  return batch.commit();
+};
+const create = (db, path, data = task()) => counted(db, 1, (b, db) => b.set(doc(db, path), data));
+const remove = (db, path) => counted(db, -1, (b, db) => b.update(doc(db, path), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+const restore = (db, path, over = {}) => counted(db, 1, (b, db) => b.update(doc(db, path), { deletedAt: null, updatedAt: serverTimestamp(), ...over }));
+const setCount = (visible) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), count), { visible }));
 
 before(async () => {
   env = await initializeTestEnvironment({
@@ -33,6 +47,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'memberships/ben'), { householdId: H });
     await setDoc(doc(db, 'memberships/eve'), { householdId: 'h2' });
     await setDoc(doc(db, `households/${H}`), { members: ['ana', 'ben'] });
+    await setDoc(doc(db, count), { visible: 1 }); // t1; `gone` is deleted and does not count
     await setDoc(doc(db, 'users/ana'), { name: 'Ana', color: 'TEAL' });
     await setDoc(doc(db, 'users/ben'), { name: 'Ben', color: 'PURPLE' });
     await setDoc(doc(db, 'users/ana/private/preferences'), { enabled: true });
@@ -104,18 +119,18 @@ describe('tasks (FR-14 to FR-26, FR-36)', () => {
     await assertSucceeds(getDoc(doc(ben(), path('t1'))));
     await assertFails(getDoc(doc(eve(), path('t1'))));
   });
-  test('a member creates a valid task', () => assertSucceeds(setDoc(doc(ana(), path('new')), task())));
-  test('a stranger cannot create tasks in the household', () => assertFails(setDoc(doc(eve(), path('new')), task({ createdBy: 'eve' }))));
+  test('a member creates a valid task', () => assertSucceeds(create(ana(), path('new'))));
+  test('a stranger cannot create tasks in the household', () => assertFails(create(eve(), path('new'), task({ createdBy: 'eve' }))));
   test('an empty title, a 101-character title or a foreign createdBy is rejected', async () => {
-    await assertFails(setDoc(doc(ana(), path('n1')), task({ title: '' })));
-    await assertFails(setDoc(doc(ana(), path('n2')), task({ title: 't'.repeat(101) })));
-    await assertSucceeds(setDoc(doc(ana(), path('n3')), task({ title: 't'.repeat(100) })));
-    await assertFails(setDoc(doc(ana(), path('n4')), task({ createdBy: 'ben' })));
+    await assertFails(create(ana(), path('n1'), task({ title: '' })));
+    await assertFails(create(ana(), path('n2'), task({ title: 't'.repeat(101) })));
+    await assertSucceeds(create(ana(), path('n3'), task({ title: 't'.repeat(100) })));
+    await assertFails(create(ana(), path('n4'), task({ createdBy: 'ben' })));
   });
   test('a deadline out of range or a task created already deleted is rejected', async () => {
-    await assertFails(setDoc(doc(ana(), path('n1')), task({ deadline: { kind: 'DAY', day: '1999-12-31', instant: null } })));
-    await assertFails(setDoc(doc(ana(), path('n2')), task({ deadline: { kind: 'DAY', day: '2101-01-01', instant: null } })));
-    await assertFails(setDoc(doc(ana(), path('n3')), task({ deletedAt: serverTimestamp() })));
+    await assertFails(create(ana(), path('n1'), task({ deadline: { kind: 'DAY', day: '1999-12-31', instant: null } })));
+    await assertFails(create(ana(), path('n2'), task({ deadline: { kind: 'DAY', day: '2101-01-01', instant: null } })));
+    await assertFails(create(ana(), path('n3'), task({ deletedAt: serverTimestamp() })));
   });
   test('the partner edits single fields (field-level merge)', async () => {
     await assertSucceeds(updateDoc(doc(ben(), path('t1')), { title: 'Boiler', updatedAt: serverTimestamp() }));
@@ -128,12 +143,12 @@ describe('tasks (FR-14 to FR-26, FR-36)', () => {
   test('editing a deleted task is rejected (deleting wins)', async () => {
     await assertFails(updateDoc(doc(ben(), path('gone')), { title: 'Late edit', updatedAt: serverTimestamp() }));
   });
-  test('deleting a task writes deletedAt', () => assertSucceeds(updateDoc(doc(ana(), path('t1')), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() })));
+  test('deleting a task writes deletedAt', () => assertSucceeds(remove(ana(), path('t1'))));
   test('undoing a delete only restores deletedAt', async () => {
-    await assertSucceeds(updateDoc(doc(ana(), path('gone')), { deletedAt: null, updatedAt: serverTimestamp() }));
+    await assertSucceeds(restore(ana(), path('gone')));
   });
   test('an undo that also changes something else is rejected', async () => {
-    await assertFails(updateDoc(doc(ana(), path('gone')), { deletedAt: null, title: 'Sneaky', updatedAt: serverTimestamp() }));
+    await assertFails(restore(ana(), path('gone'), { title: 'Sneaky' }));
   });
   test('writing the next-period task again identical is accepted, changing a field is rejected', async () => {
     await assertSucceeds(setDoc(doc(ana(), path('t1')), task()));
@@ -141,7 +156,7 @@ describe('tasks (FR-14 to FR-26, FR-36)', () => {
   });
   test('a task cannot be purged before it is deleted or inside the undo window', async () => {
     await assertFails(deleteDoc(doc(ana(), path('t1'))));
-    await assertSucceeds(updateDoc(doc(ana(), path('t1')), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    await assertSucceeds(remove(ana(), path('t1')));
     await assertFails(deleteDoc(doc(ana(), path('t1'))));
   });
   test('a task deleted long ago can be purged together with its activity', async () => {
@@ -171,4 +186,100 @@ describe('activity and notices (FR-25, FR-27)', () => {
     await assertFails(getDoc(doc(eve(), `households/${H}/tasks/t1/notices/n1`)));
     await assertFails(setDoc(doc(ana(), `households/${H}/tasks/t1/notices/n2`), { person: 'ana' }));
   });
+});
+
+describe('the cap of 500 tasks (006: FR-12)', () => {
+  const path = (id) => `households/${H}/tasks/${id}`;
+  const visible = async () => (await getDoc(doc(ana(), count))).data().visible;
+
+  test('task 500 is created and task 501 is rejected', async () => {
+    await setCount(499);
+    await assertSucceeds(create(ana(), path('t500')));
+    await assertFails(create(ana(), path('t501')));
+  });
+  test('the next period of a repeating task does not pass the cap either', async () => {
+    await setCount(500);
+    await assertFails(counted(ana(), 1, (b, db) => {
+      b.update(doc(db, path('t1')), { status: 'DONE', doneBy: 'ana', doneAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      b.set(doc(db, path('t1__1')), task());
+    }));
+  });
+  test('an undo of a delete does not pass the cap', async () => {
+    await setCount(500);
+    await assertFails(restore(ana(), path('gone')));
+  });
+  test('creating, deleting and restoring without moving the counter are rejected', async () => {
+    await assertFails(setDoc(doc(ana(), path('new')), task()));
+    await assertFails(updateDoc(doc(ana(), path('t1')), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(ana(), path('gone')), { deletedAt: null, updatedAt: serverTimestamp() }));
+  });
+  test('moving the counter the wrong way is rejected', async () => {
+    await assertFails(counted(ana(), -1, (b, db) => b.set(doc(db, path('new')), task())));
+    await assertFails(counted(ana(), 1, (b, db) => b.update(doc(db, path('t1')), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() })));
+    await assertFails(counted(ana(), -1, (b, db) => b.update(doc(db, path('gone')), { deletedAt: null, updatedAt: serverTimestamp() })));
+  });
+  test('the counter only moves by one, between 0 and 500', async () => {
+    await assertFails(updateDoc(doc(ana(), count), { visible: increment(2) }));
+    await assertFails(updateDoc(doc(ana(), count), { visible: 1 }));
+    await assertFails(updateDoc(doc(ana(), count), { visible: 2, other: true }));
+    await assertFails(updateDoc(doc(ana(), count), { visible: 'two' }));
+    await setCount(5);
+    await assertFails(updateDoc(doc(ana(), count), { visible: 3 }));
+    await setCount(0);
+    await assertFails(updateDoc(doc(ana(), count), { visible: -1 }));
+    await setCount(500);
+    await assertFails(updateDoc(doc(ana(), count), { visible: 501 }));
+  });
+  test('editing a field of a task cannot move the counter', async () => {
+    for (const change of [{ title: 'Boiler' }, { responsible: 'BOTH' }, { repeat: 'YEARLY' }, { deadline: { kind: 'DAY', day: '2027-02-01', instant: null } }]) {
+      await assertFails(counted(ana(), 1, (b, db) => b.update(doc(db, path('t1')), { ...change, updatedAt: serverTimestamp() })));
+    }
+  });
+  test('completing a repeating task creates the next one and counts it', async () => {
+    await assertSucceeds(counted(ben(), 1, (b, db) => {
+      b.update(doc(db, path('t1')), { status: 'DONE', doneBy: 'ben', doneAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      b.set(doc(db, path('t1__1')), task({ createdBy: 'ben' }));
+      b.set(doc(db, `${path('t1')}/activity/a2`), { kind: 'COMPLETED', by: 'ben', at: serverTimestamp(), detail: null });
+    }));
+    assert.equal(await visible(), 2);
+  });
+  test('a second completion that writes the same next task is still accepted', async () => {
+    const complete = (by) => counted(ana(), 1, (b, db) => {
+      b.update(doc(db, path('t1')), { status: 'DONE', doneBy: by, doneAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      b.set(doc(db, path('t1__1')), task());
+    });
+    await assertSucceeds(complete('ana'));
+    await assertSucceeds(complete('ben'));
+  });
+  test('undoing a completion deletes the next one and counts it back', async () => {
+    await assertSucceeds(counted(ana(), 1, (b, db) => {
+      b.update(doc(db, path('t1')), { status: 'DONE', doneBy: 'ana', doneAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      b.set(doc(db, path('t1__1')), task());
+    }));
+    await assertSucceeds(counted(ana(), -1, (b, db) => {
+      b.update(doc(db, path('t1')), { status: 'PENDING', doneBy: null, doneAt: null, updatedAt: serverTimestamp() });
+      b.update(doc(db, path('t1__1')), { deletedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+    }));
+    assert.equal(await visible(), 1);
+  });
+  test('only members read the counter and nobody creates or removes it', async () => {
+    await assertSucceeds(getDoc(doc(ben(), count)));
+    await assertFails(getDoc(doc(eve(), count)));
+    await assertFails(updateDoc(doc(eve(), count), { visible: increment(1) }));
+    await assertFails(deleteDoc(doc(ana(), count)));
+    await assertFails(setDoc(doc(eve(), 'households/h2/meta/count'), { visible: 0 }));
+    await assertFails(setDoc(doc(ana(), `households/${H}/meta/other`), { visible: 0 }));
+  });
+});
+
+describe('server bookkeeping is closed to clients (006: FR-1)', () => {
+  for (const path of ['operations/ana__r1', 'locks/u_ana', 'attempts_accounts/ana', 'attempts_codes/hash', 'pendingDeletions/ana']) {
+    test(`${path.split('/')[0]} is neither read nor written`, async () => {
+      await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), path), { x: 1 }));
+      await assertFails(getDoc(doc(ana(), path)));
+      await assertFails(getDocs(collection(ana(), path.split('/')[0])));
+      await assertFails(setDoc(doc(ana(), path), { x: 2 }));
+      await assertFails(deleteDoc(doc(ana(), path)));
+    });
+  }
 });

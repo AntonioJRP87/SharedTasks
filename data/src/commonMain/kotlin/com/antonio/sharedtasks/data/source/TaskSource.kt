@@ -38,6 +38,12 @@ sealed interface TaskWrite {
     data class Update(val taskId: String, val fields: Map<String, Any?>) : TaskWrite
 
     data class AddActivity(val taskId: String, val entryId: String, val dto: ActivityDto) : TaskWrite
+
+    /**
+     * Moves the number of tasks that are not deleted, in the same batch as the write that creates, deletes or brings
+     * one back: the security rules refuse one without the other, and the move over 500 tasks (006: FR-12).
+     */
+    data class Count(val delta: Int) : TaskWrite
 }
 
 /** The tasks of a household and their activity. The real one talks to Firestore; tests use a fake. */

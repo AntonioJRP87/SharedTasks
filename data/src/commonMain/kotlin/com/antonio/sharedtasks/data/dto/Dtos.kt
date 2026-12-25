@@ -79,6 +79,12 @@ data class InviteDto(
     val expiresAt: BaseTimestamp?,
 )
 
+/** Written only by the server: the household a person belongs to. */
+@Serializable
+data class MembershipDto(
+    val householdId: String,
+)
+
 /** Written only by the server: who is in the household. */
 @Serializable
 data class HouseholdDto(

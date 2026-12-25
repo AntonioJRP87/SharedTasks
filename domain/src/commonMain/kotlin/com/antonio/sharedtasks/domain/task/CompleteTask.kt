@@ -61,6 +61,25 @@ object CompleteTask {
 private const val SERIES_SEPARATOR = "__"
 
 /**
+ * The id of the first task of the series that [id] belongs to: `abc__2` -> `abc`, `abc` -> `abc`.
+ * Only a counter of digits after the last `__` counts as part of a series. The server uses the same rule.
+ */
+fun seriesRoot(id: String): String {
+    val cut = id.lastIndexOf(SERIES_SEPARATOR)
+    val counter = if (cut >= 0) id.substring(cut + SERIES_SEPARATOR.length) else ""
+    return if (counter.isNotEmpty() && counter.all { it in '0'..'9' }) id.substring(0, cut) else id
+}
+
+/**
+ * [id] with [tag] put inside its root, so a whole series moves together: `abc__2` -> `abc-tag__2`, `abc` -> `abc-tag`.
+ * It is how a task keeps its place when another one already has its id (see `LinkPolicy`).
+ */
+fun taggedTaskId(id: String, tag: String): String {
+    val root = seriesRoot(id)
+    return root + "-" + tag + id.substring(root.length)
+}
+
+/**
  * The id of the task that follows [id] in a repeating series: `abc` -> `abc__1` -> `abc__2`...
  * It counts up from the root id so ids never grow, and it is the same on every device.
  */

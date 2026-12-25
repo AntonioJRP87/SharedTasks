@@ -28,4 +28,14 @@ interface NoticeSource {
 /** The household document. Only the server writes it. */
 interface HouseholdSource {
     suspend fun getHousehold(householdId: String): HouseholdDto?
+
+    fun observeHousehold(householdId: String): Flow<HouseholdDto?>
+
+    /** The household the person points to (`memberships/{uid}`), or null while they have none. */
+    fun observeHouseholdId(uid: String): Flow<String?>
+}
+
+/** Whether the server can be reached right now (FR-34). */
+interface Connectivity {
+    suspend fun isOnline(): Boolean
 }

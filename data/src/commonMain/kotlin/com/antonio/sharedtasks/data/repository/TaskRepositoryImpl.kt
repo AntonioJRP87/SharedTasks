@@ -5,6 +5,7 @@ import com.antonio.sharedtasks.data.mapper.toDomain
 import com.antonio.sharedtasks.data.mapper.toDto
 import com.antonio.sharedtasks.data.source.HouseholdIdProvider
 import com.antonio.sharedtasks.data.source.SourceDoc
+import com.antonio.sharedtasks.data.source.TaskFields
 import com.antonio.sharedtasks.data.source.TaskSource
 import com.antonio.sharedtasks.data.source.TaskWrite
 import com.antonio.sharedtasks.domain.error.DomainError
@@ -108,8 +109,21 @@ class TaskRepositoryImpl(
     private suspend fun write(vararg writes: TaskWrite): DomainResult<Unit> = guard {
         if (writes.isEmpty()) return@guard DomainResult.Success(Unit)
         val householdId = households.observeHouseholdId().first() ?: return@guard notFound()
-        source.commit(householdId, writes.toList())
+        source.commit(householdId, writes.toList() + listOfNotNull(countOf(writes.toList())))
         DomainResult.Success(Unit)
+    }
+
+    // What the batch does to the number of tasks that are not deleted, or null if it leaves it as it is.
+    private fun countOf(writes: List<TaskWrite>): TaskWrite.Count? {
+        val delta = writes.sumOf { write ->
+            when {
+                write is TaskWrite.Create -> 1
+                write is TaskWrite.Update && TaskFields.DELETED_AT in write.fields ->
+                    if (write.fields[TaskFields.DELETED_AT] == null) 1 else -1
+                else -> 0
+            }
+        }
+        return if (delta == 0) null else TaskWrite.Count(delta)
     }
 
     private fun notFound(): DomainResult<Unit> = DomainResult.Failure(DomainError.NotFound)

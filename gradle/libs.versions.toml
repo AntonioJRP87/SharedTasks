@@ -1,5 +1,5 @@
 [versions]
-agp = "9.5.1"
+agp = "9.5.3"
 android-compileSdk = "37"
 android-minSdk = "24"
 android-targetSdk = "37"
@@ -58,6 +58,7 @@ firebase-firestore = { group = "dev.gitlive", name = "firebase-firestore", versi
 firebase-config = { group = "dev.gitlive", name = "firebase-config", version.ref = "gitlive" }
 firebase-crashlytics = { group = "dev.gitlive", name = "firebase-crashlytics", version.ref = "gitlive" }
 firebase-messaging = { group = "dev.gitlive", name = "firebase-messaging", version.ref = "gitlive" }
+firebase-functions = { group = "dev.gitlive", name = "firebase-functions", version.ref = "gitlive" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }

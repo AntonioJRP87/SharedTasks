@@ -10,6 +10,7 @@ import com.antonio.sharedtasks.domain.model.NotificationPreferences
 import com.antonio.sharedtasks.domain.model.PersonId
 import com.antonio.sharedtasks.domain.model.PersonProfile
 import com.antonio.sharedtasks.domain.model.PersonalData
+import com.antonio.sharedtasks.domain.model.RequestId
 import com.antonio.sharedtasks.domain.model.Synced
 import com.antonio.sharedtasks.domain.model.Task
 import com.antonio.sharedtasks.domain.result.DomainResult
@@ -32,17 +33,33 @@ interface ProfileRepository {
 
 /**
  * The household of the current person and the operations that involve both people.
- * [link], [unlink] and [deleteAccount] are all-or-nothing and need a connection (FR-42, NFR-1).
+ * [link], [unlink] and [deleteAccount] are all-or-nothing and need a connection (FR-42 of spec 005, FR-34 of spec 006).
+ *
+ * Each operation takes a [RequestId]: whoever starts it makes one and repeats the same when retrying, so the server
+ * does it once and answers the same (spec 006, FR-4, FR-35). A new attempt, even after a failure, uses a new one.
+ *
+ * Besides what each says, any of them can fail with `NoConnection`, `Unauthenticated` or `Busy` (another operation of
+ * the same people is running: ask again in a moment, with the same id).
  */
 interface HouseholdRepository {
     fun observeHousehold(): Flow<Household>
-    suspend fun getInviteCode(): DomainResult<InviteCode>
-    suspend fun regenerateInviteCode(): DomainResult<InviteCode>
 
-    /** Fails with `LinkNotPossible` for every reason alike, so the owner of a code is never revealed (FR-10). */
-    suspend fun link(code: String): DomainResult<Household>
-    suspend fun unlink(): DomainResult<Household>
-    suspend fun deleteAccount(): DomainResult<Unit>
+    /** The code of the person, made if there is none. An expired one comes back as it is until a new one is asked for. */
+    suspend fun getInviteCode(): DomainResult<InviteCode>
+    suspend fun regenerateInviteCode(requestId: RequestId): DomainResult<InviteCode>
+
+    /**
+     * Links with the owner of [code]. Fails with `LinkNotPossible` for every reason alike, so the owner of a code is
+     * never revealed (FR-16); with `Blocked(retryAfterSeconds)` after too many failed attempts (FR-17 to FR-20), with
+     * `HouseholdTooLarge` if both together would pass the limit of tasks (FR-13).
+     */
+    suspend fun link(code: String, requestId: RequestId): DomainResult<Household>
+
+    /** Fails with `NoPartner` when there is nobody to unlink from (FR-23). */
+    suspend fun unlink(requestId: RequestId): DomainResult<Household>
+
+    /** Fails with `RecentLoginRequired` unless the person signed in a few minutes ago (FR-25). */
+    suspend fun deleteAccount(requestId: RequestId): DomainResult<Unit>
 }
 
 /**

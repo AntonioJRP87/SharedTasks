@@ -15,6 +15,7 @@ object FirestorePaths {
     fun membership(uid: String) = "memberships/$uid"
 
     fun household(householdId: String) = "households/$householdId"
+    fun taskCount(householdId: String) = "${household(householdId)}/meta/count"
     fun tasks(householdId: String) = "${household(householdId)}/tasks"
     fun task(householdId: String, taskId: String) = "${tasks(householdId)}/$taskId"
     fun activity(householdId: String, taskId: String) = "${task(householdId, taskId)}/activity"

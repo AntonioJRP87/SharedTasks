@@ -6,6 +6,7 @@ import com.antonio.sharedtasks.domain.fake.FakePairingBackend
 import com.antonio.sharedtasks.domain.fake.runNow
 import com.antonio.sharedtasks.domain.model.Deadline
 import com.antonio.sharedtasks.domain.model.PersonId
+import com.antonio.sharedtasks.domain.model.RequestId
 import com.antonio.sharedtasks.domain.model.Repeat
 import com.antonio.sharedtasks.domain.model.Responsible
 import com.antonio.sharedtasks.domain.model.Task
@@ -48,6 +49,9 @@ class HouseholdRepositoryFakeTest {
         ),
     )
 
+    private var requests = 0
+    private fun rid() = RequestId("request-${++requests}")
+
     private fun <T> ok(result: DomainResult<T>): T = (result as DomainResult.Success).value
     private fun code(repo: FakeHouseholdRepository): String = ok(runNow { repo.getInviteCode() }).code
     private fun taskIds(person: PersonId) = backend.contentOf(person)!!.tasks.map { it.task.id }.sorted()
@@ -86,35 +90,35 @@ class HouseholdRepositoryFakeTest {
         val anaCode = code(anaRepo)
         backend.now = start + 24.hours + 1.minutes
 
-        assertEquals(linkFailure, runNow { benRepo.link(anaCode) })
+        assertEquals(linkFailure, runNow { benRepo.link(anaCode, rid()) })
     }
 
     @Test
     fun regeneratingTheCodeMakesThePreviousOneStopWorking() {
         val old = code(anaRepo)
-        val new = ok(runNow { anaRepo.regenerateInviteCode() }).code
+        val new = ok(runNow { anaRepo.regenerateInviteCode(rid()) }).code
 
         assertNotEquals(old, new)
-        assertEquals(linkFailure, runNow { benRepo.link(old) })
-        assertTrue(runNow { benRepo.link(new) } is DomainResult.Success)
+        assertEquals(linkFailure, runNow { benRepo.link(old, rid()) })
+        assertTrue(runNow { benRepo.link(new, rid()) } is DomainResult.Success)
     }
 
     @Test
     fun theCodesOfBothStopWorkingOnceTheyAreLinked() {
         val anaCode = code(anaRepo)
         val benCode = code(benRepo)
-        runNow { benRepo.link(anaCode) }
+        runNow { benRepo.link(anaCode, rid()) }
 
         assertFalse(backend.hasInviteCodeOf(ana))
         assertFalse(backend.hasInviteCodeOf(ben))
-        assertEquals(linkFailure, runNow { cyRepo.link(benCode) })
+        assertEquals(linkFailure, runNow { cyRepo.link(benCode, rid()) })
     }
 
     // FR-8, FR-9
 
     @Test
     fun enteringTheCodeLinksBothInOneHouseholdOfTwo() {
-        val household = ok(runNow { benRepo.link(code(anaRepo)) })
+        val household = ok(runNow { benRepo.link(code(anaRepo), rid()) })
 
         assertEquals(setOf(ana, ben), household.members.toSet())
         assertEquals(backend.contentOf(ana)!!.household, backend.contentOf(ben)!!.household)
@@ -123,7 +127,7 @@ class HouseholdRepositoryFakeTest {
 
     @Test
     fun whenTheyLinkEachOneSeesTheTasksTheOtherAlreadyHad() {
-        runNow { benRepo.link(code(anaRepo)) }
+        runNow { benRepo.link(code(anaRepo), rid()) }
 
         assertEquals(listOf("a-both", "a1", "b1"), taskIds(ana))
         assertEquals(taskIds(ana), taskIds(ben))
@@ -136,8 +140,8 @@ class HouseholdRepositoryFakeTest {
         val anaCode = code(anaRepo)
         val benCode = code(benRepo)
 
-        val first = runNow { benRepo.link(anaCode) }
-        val second = runNow { anaRepo.link(benCode) }
+        val first = runNow { benRepo.link(anaCode, rid()) }
+        val second = runNow { anaRepo.link(benCode, rid()) }
 
         assertTrue(first is DomainResult.Success)
         assertEquals(linkFailure, second)
@@ -151,12 +155,12 @@ class HouseholdRepositoryFakeTest {
     fun anUnknownCodeTheOwnCodeAndTheCodeOfSomeoneAlreadyLinkedAllFailTheSameAndChangeNothing() {
         val anaCode = code(anaRepo)
         val benCode = code(benRepo)
-        runNow { cyRepo.link(benCode) } // ben and cy are now a couple
+        runNow { cyRepo.link(benCode, rid()) } // ben and cy are now a couple
         val before = backend.snapshot()
 
-        val unknown = runNow { anaRepo.link("NOPE9999") }
-        val own = runNow { anaRepo.link(anaCode) }
-        val linked = runNow { anaRepo.link(benCode) }
+        val unknown = runNow { anaRepo.link("NOPE9999", rid()) }
+        val own = runNow { anaRepo.link(anaCode, rid()) }
+        val linked = runNow { anaRepo.link(benCode, rid()) }
 
         assertEquals(linkFailure, unknown)
         assertEquals(unknown, own)
@@ -169,26 +173,26 @@ class HouseholdRepositoryFakeTest {
     @Test
     fun aThirdPersonCannotJoinACouple() {
         val anaCode = code(anaRepo)
-        runNow { benRepo.link(anaCode) }
+        runNow { benRepo.link(anaCode, rid()) }
 
-        assertEquals(linkFailure, runNow { cyRepo.link(anaCode) })
+        assertEquals(linkFailure, runNow { cyRepo.link(anaCode, rid()) })
         assertEquals(2, backend.contentOf(ana)!!.household.members.size)
     }
 
     @Test
     fun aPersonAlreadyLinkedCannotLinkWithSomeoneElse() {
-        runNow { benRepo.link(code(anaRepo)) }
+        runNow { benRepo.link(code(anaRepo), rid()) }
 
-        assertEquals(linkFailure, runNow { benRepo.link(code(cyRepo)) })
+        assertEquals(linkFailure, runNow { benRepo.link(code(cyRepo), rid()) })
     }
 
     // FR-12, FR-13
 
     @Test
     fun unlinkingLeavesEachPersonInTheirOwnHouseholdWithTheirTasksAndACopyOfThoseOfBoth() {
-        runNow { benRepo.link(code(anaRepo)) }
+        runNow { benRepo.link(code(anaRepo), rid()) }
 
-        ok(runNow { anaRepo.unlink() })
+        ok(runNow { anaRepo.unlink(rid()) })
 
         assertEquals(listOf("a-both", "a1"), taskIds(ana))
         assertEquals(listOf("a-both", "b1"), taskIds(ben))
@@ -199,25 +203,25 @@ class HouseholdRepositoryFakeTest {
 
     @Test
     fun afterUnlinkingNeitherSharesAHouseholdWithTheOtherAnyMore() {
-        runNow { benRepo.link(code(anaRepo)) }
-        runNow { benRepo.unlink() }
+        runNow { benRepo.link(code(anaRepo), rid()) }
+        runNow { benRepo.unlink(rid()) }
 
         assertNotEquals(backend.contentOf(ana)!!.household.id, backend.contentOf(ben)!!.household.id)
         assertEquals(3, backend.householdCount())
     }
 
     @Test
-    fun unlinkingWhenAloneIsNotPossible() {
-        assertEquals(linkFailure, runNow { anaRepo.unlink() })
+    fun unlinkingWhenAloneSaysThereIsNoPartner() {
+        assertEquals(DomainResult.Failure(DomainError.NoPartner), runNow { anaRepo.unlink(rid()) })
     }
 
     // FR-40, FR-41
 
     @Test
     fun deletingAnAccountLeavesThePartnerUnlinkedWithTheirTasksAndACopyOfThoseOfBoth() {
-        runNow { benRepo.link(code(anaRepo)) }
+        runNow { benRepo.link(code(anaRepo), rid()) }
 
-        ok(runNow { anaRepo.deleteAccount() })
+        ok(runNow { anaRepo.deleteAccount(rid()) })
 
         assertEquals(listOf("a-both", "b1"), taskIds(ben))
         assertEquals(listOf(ben), backend.contentOf(ben)!!.household.members)
@@ -226,16 +230,16 @@ class HouseholdRepositoryFakeTest {
 
     @Test
     fun afterDeletingAnAccountNothingStoredIdentifiesThatPerson() {
-        runNow { benRepo.link(code(anaRepo)) }
+        runNow { benRepo.link(code(anaRepo), rid()) }
 
-        ok(runNow { anaRepo.deleteAccount() })
+        ok(runNow { anaRepo.deleteAccount(rid()) })
 
         assertFalse(backend.mentions(ana))
     }
 
     @Test
     fun deletingTheAccountOfSomeoneWhoWasAloneRemovesEverythingOfTheirs() {
-        ok(runNow { cyRepo.deleteAccount() })
+        ok(runNow { cyRepo.deleteAccount(rid()) })
 
         assertFalse(backend.mentions(cy))
         assertEquals(2, backend.householdCount())
@@ -246,13 +250,13 @@ class HouseholdRepositoryFakeTest {
     @Test
     fun withoutConnectionLinkingUnlinkingAndDeletingFailWithNoConnectionAndChangeNothing() {
         val anaCode = code(anaRepo)
-        runNow { cyRepo.link(code(benRepo)) }
+        runNow { cyRepo.link(code(benRepo), rid()) }
         val before = backend.snapshot()
         backend.online = false
 
-        assertEquals(DomainResult.Failure(DomainError.NoConnection), runNow { anaRepo.link("X") })
-        assertEquals(DomainResult.Failure(DomainError.NoConnection), runNow { benRepo.unlink() })
-        assertEquals(DomainResult.Failure(DomainError.NoConnection), runNow { benRepo.deleteAccount() })
+        assertEquals(DomainResult.Failure(DomainError.NoConnection), runNow { anaRepo.link("X", rid()) })
+        assertEquals(DomainResult.Failure(DomainError.NoConnection), runNow { benRepo.unlink(rid()) })
+        assertEquals(DomainResult.Failure(DomainError.NoConnection), runNow { benRepo.deleteAccount(rid()) })
         assertEquals(before, backend.snapshot())
         backend.online = true
         assertEquals(anaCode, code(anaRepo))

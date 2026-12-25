@@ -3,6 +3,7 @@ package com.antonio.sharedtasks.data.error
 import com.antonio.sharedtasks.domain.error.DomainError
 import dev.gitlive.firebase.firestore.FirebaseFirestoreException
 import dev.gitlive.firebase.firestore.FirestoreExceptionCode
+import dev.gitlive.firebase.functions.FunctionsExceptionCode
 import kotlin.test.Test
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.test.assertEquals
@@ -56,5 +57,35 @@ class FirebaseErrorMapperTest {
     @Test
     fun cancellationExceptionIsRethrown() {
         assertFailsWith<CancellationException> { CancellationException("cancelled").toDomainError() }
+    }
+}
+
+/** The errors of a call to a function that are not an answer of the pair operation (spec 006, D-4). */
+class FunctionsErrorMapperTest {
+
+    @Test
+    fun unavailableMapsToNoConnection() {
+        assertEquals(DomainError.NoConnection, functionsError(FunctionsExceptionCode.UNAVAILABLE, "x"))
+    }
+
+    @Test
+    fun deadlineExceededMapsToTimeout() {
+        assertEquals(DomainError.Timeout, functionsError(FunctionsExceptionCode.DEADLINE_EXCEEDED, "x"))
+    }
+
+    @Test
+    fun unauthenticatedMapsToUnauthenticated() {
+        assertEquals(DomainError.Unauthenticated, functionsError(FunctionsExceptionCode.UNAUTHENTICATED, "x"))
+    }
+
+    @Test
+    fun permissionDeniedMapsToPermissionDenied() {
+        assertEquals(DomainError.PermissionDenied, functionsError(FunctionsExceptionCode.PERMISSION_DENIED, "x"))
+    }
+
+    @Test
+    fun anythingElseKeepsItsMessageAsUnknown() {
+        assertEquals(DomainError.Unknown("bad id"), functionsError(FunctionsExceptionCode.INVALID_ARGUMENT, "bad id"))
+        assertEquals(DomainError.Unknown("oops"), functionsError(FunctionsExceptionCode.INTERNAL, "oops"))
     }
 }

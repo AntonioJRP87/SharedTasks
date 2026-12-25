@@ -79,4 +79,15 @@ class ArchitectureTest {
             }
         }
     }
+
+    // Spec 006: the pair operations are asked to the server from `data`; `domain` only knows their results.
+    @Test
+    fun domainDoesNotImportFunctions() {
+        Konsist.scopeFromProduction().files.withPackage("com.antonio.sharedtasks.domain..").assertFalse {
+            it.hasImport { koImport ->
+                koImport.name.startsWith("dev.gitlive.firebase.functions.") ||
+                    koImport.name.startsWith("com.google.firebase.")
+            }
+        }
+    }
 }

@@ -13,11 +13,7 @@ import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 
 /** What marking a task as done changes: the task itself, one activity line and, if it repeats, the next task. */
-data class CompletionResult(
-    val completed: Task,
-    val activity: ActivityEntry,
-    val next: Task?,
-)
+data class CompletionResult(val completed: Task, val activity: ActivityEntry, val next: Task?)
 
 /**
  * Marks a task as done by [by] at [now].
@@ -28,13 +24,7 @@ data class CompletionResult(
  * [activityId] is supplied by the caller so that this function stays free of randomness.
  */
 object CompleteTask {
-    operator fun invoke(
-        task: Task,
-        by: PersonId,
-        activityId: String,
-        now: Instant,
-        zone: TimeZone,
-    ): DomainResult<CompletionResult> {
+    operator fun invoke(task: Task, by: PersonId, activityId: String, now: Instant, zone: TimeZone): DomainResult<CompletionResult> {
         if (task.deletedAt != null) return DomainResult.Failure(DomainError.NotFound)
 
         val completed = task.copy(status = TaskStatus.DONE, done = DoneInfo(by = by, at = now))

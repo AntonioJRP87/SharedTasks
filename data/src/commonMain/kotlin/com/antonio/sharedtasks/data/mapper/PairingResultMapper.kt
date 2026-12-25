@@ -11,14 +11,21 @@ import com.antonio.sharedtasks.domain.result.DomainResult
  */
 fun PairingResponse.toDomainResult(): DomainResult<PairingResponse> = when (result) {
     "DONE" -> DomainResult.Success(this)
+
     "NOT_POSSIBLE" -> DomainResult.Failure(DomainError.LinkNotPossible)
+
     "BLOCKED" -> when (val seconds = retryAfterSeconds) {
         null -> DomainResult.Failure(DomainError.Unknown("blocked without seconds"))
         else -> DomainResult.Failure(DomainError.Blocked(maxOf(1, seconds)))
     }
+
     "BUSY" -> DomainResult.Failure(DomainError.Busy)
+
     "NO_PARTNER" -> DomainResult.Failure(DomainError.NoPartner)
+
     "TOO_LARGE" -> DomainResult.Failure(DomainError.HouseholdTooLarge)
+
     "RECENT_LOGIN_REQUIRED" -> DomainResult.Failure(DomainError.RecentLoginRequired)
+
     else -> DomainResult.Failure(DomainError.Unknown("unexpected result: $result"))
 }

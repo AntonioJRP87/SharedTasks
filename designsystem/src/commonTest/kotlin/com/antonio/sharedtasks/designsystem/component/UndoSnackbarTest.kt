@@ -29,9 +29,9 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.down
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.moveTo
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.moveTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
@@ -119,8 +119,7 @@ class UndoSnackbarTest : ComposeTestBase() {
 
     private fun message(text: String = this.text, undos: Undos = Undos()) = UndoMessage(text) { undos.count++ }
 
-    private fun ComposeUiTest.exists(text: String): Boolean =
-        onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+    private fun ComposeUiTest.exists(text: String): Boolean = onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
 
     // --- Content and look ---
 

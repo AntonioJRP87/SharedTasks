@@ -69,20 +69,15 @@ class HouseholdRepositoryImpl(
         .mapNotNull { dto -> (dto?.toDomain(id) as? DomainResult.Success)?.value }
         .catch { }
 
-    override suspend fun getInviteCode(): DomainResult<InviteCode> =
-        inviteCode(RequestId(newId()), regenerate = false)
+    override suspend fun getInviteCode(): DomainResult<InviteCode> = inviteCode(RequestId(newId()), regenerate = false)
 
-    override suspend fun regenerateInviteCode(requestId: RequestId): DomainResult<InviteCode> =
-        inviteCode(requestId, regenerate = true)
+    override suspend fun regenerateInviteCode(requestId: RequestId): DomainResult<InviteCode> = inviteCode(requestId, regenerate = true)
 
-    override suspend fun link(code: String, requestId: RequestId): DomainResult<Household> =
-        send { pairing.link(requestId, code) }.then(::readHousehold)
+    override suspend fun link(code: String, requestId: RequestId): DomainResult<Household> = send { pairing.link(requestId, code) }.then(::readHousehold)
 
-    override suspend fun unlink(requestId: RequestId): DomainResult<Household> =
-        send { pairing.unlink(requestId) }.then(::readHousehold)
+    override suspend fun unlink(requestId: RequestId): DomainResult<Household> = send { pairing.unlink(requestId) }.then(::readHousehold)
 
-    override suspend fun deleteAccount(requestId: RequestId): DomainResult<Unit> =
-        send { pairing.deleteAccount(requestId) }.then { DomainResult.Success(Unit) }
+    override suspend fun deleteAccount(requestId: RequestId): DomainResult<Unit> = send { pairing.deleteAccount(requestId) }.then { DomainResult.Success(Unit) }
 
     private suspend fun inviteCode(requestId: RequestId, regenerate: Boolean): DomainResult<InviteCode> =
         send { pairing.inviteCode(requestId, regenerate) }.then { response ->
@@ -105,14 +100,13 @@ class HouseholdRepositoryImpl(
         if (id == null || dto == null) DomainResult.Failure(DomainError.NotFound) else dto.toDomain(id)
     }
 
-    private suspend fun <T> attempt(block: suspend () -> DomainResult<T>): DomainResult<T> =
-        try {
-            block()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Throwable) {
-            DomainResult.Failure(e.toDomainError())
-        }
+    private suspend fun <T> attempt(block: suspend () -> DomainResult<T>): DomainResult<T> = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        DomainResult.Failure(e.toDomainError())
+    }
 
     private suspend fun <T, R> DomainResult<T>.then(next: suspend (T) -> DomainResult<R>): DomainResult<R> = when (this) {
         is DomainResult.Success -> next(value)

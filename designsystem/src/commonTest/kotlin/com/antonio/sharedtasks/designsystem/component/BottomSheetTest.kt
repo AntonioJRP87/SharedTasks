@@ -28,14 +28,14 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertWidthIsAtLeast
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
@@ -80,7 +80,10 @@ class BottomSheetTest : ComposeTestBase() {
             Box(Modifier.testTag("opener").focusRequester(opener).focusable().size(48.dp))
             if (open) {
                 BottomSheet(
-                    onDismiss = { open = false; probe.dismissed++ },
+                    onDismiss = {
+                        open = false
+                        probe.dismissed++
+                    },
                     title = title,
                     subtitle = subtitle,
                     modifier = Modifier.testTag("sheet"),

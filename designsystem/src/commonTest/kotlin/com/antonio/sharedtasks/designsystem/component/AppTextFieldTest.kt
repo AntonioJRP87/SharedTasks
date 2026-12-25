@@ -78,7 +78,10 @@ class AppTextFieldTest : ComposeTestBase() {
                     AppTextField(
                         label = label,
                         value = text,
-                        onValueChange = { text = it; onValueChange(it) },
+                        onValueChange = {
+                            text = it
+                            onValueChange(it)
+                        },
                         helper = helper,
                         error = error,
                         enabled = enabled,

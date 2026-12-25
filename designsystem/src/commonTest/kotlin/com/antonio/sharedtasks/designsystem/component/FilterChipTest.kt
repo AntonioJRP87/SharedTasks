@@ -14,8 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CollectionInfo
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
@@ -59,12 +59,7 @@ class FilterChipTest : ComposeTestBase() {
     private fun eachMode(block: ComposeUiTest.(dark: Boolean, colors: AppColors) -> Unit) =
         modes.forEach { (dark, colors) -> runComposeUiTest { block(dark, colors) } }
 
-    private fun ComposeUiTest.showChip(
-        selected: Boolean,
-        dark: Boolean = false,
-        keyboardInput: Boolean = false,
-        onClick: () -> Unit = {},
-    ) {
+    private fun ComposeUiTest.showChip(selected: Boolean, dark: Boolean = false, keyboardInput: Boolean = false, onClick: () -> Unit = {}) {
         setThemedContent(darkTheme = dark, keyboardInput = keyboardInput) {
             Box(Modifier.testTag("area").background(AppTheme.colors.background).padding(24.dp)) {
                 FilterChip(text = "Mías", selected = selected, onClick = onClick, modifier = Modifier.testTag("chip"))
@@ -199,7 +194,10 @@ class FilterChipTest : ComposeTestBase() {
                     FilterChipGroup(
                         options = options,
                         selected = selected,
-                        onSelected = { selected = it; onSelected(it) },
+                        onSelected = {
+                            selected = it
+                            onSelected(it)
+                        },
                         optionText = { it },
                         groupLabel = "Filtrar por responsable",
                         modifier = Modifier.testTag("group"),

@@ -32,4 +32,3 @@ internal fun changedFields(previous: Task, new: Task): Map<String, Any?> {
     if (fields.isNotEmpty()) fields[TaskFields.UPDATED_AT] = ServerTime
     return fields
 }
-

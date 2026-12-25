@@ -31,10 +31,4 @@ data class Task(
 enum class ActivityKind { CREATED, REASSIGNED, DATE_CHANGED, DONE, NOTICE_SENT }
 
 /** One line of the timeline of a task. [detail] holds the new responsible, the new date or the notice type. */
-data class ActivityEntry(
-    val id: String,
-    val kind: ActivityKind,
-    val by: PersonId?,
-    val at: Instant,
-    val detail: String? = null,
-)
+data class ActivityEntry(val id: String, val kind: ActivityKind, val by: PersonId?, val at: Instant, val detail: String? = null)

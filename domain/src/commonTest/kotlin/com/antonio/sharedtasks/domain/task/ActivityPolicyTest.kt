@@ -30,8 +30,7 @@ class ActivityPolicyTest {
         createdAt = Instant.parse("2026-01-01T00:00:00Z"),
     )
 
-    private fun entries(new: Task) =
-        ActivityPolicy.entriesForEdit(original, new, by = ben, now = now) { kind -> "id-${kind.name}" }
+    private fun entries(new: Task) = ActivityPolicy.entriesForEdit(original, new, by = ben, now = now) { kind -> "id-${kind.name}" }
 
     @Test
     fun changingOnlyTheTitleWritesNoLine() {

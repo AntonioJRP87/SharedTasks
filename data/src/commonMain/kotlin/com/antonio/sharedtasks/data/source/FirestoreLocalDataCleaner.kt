@@ -10,9 +10,7 @@ import dev.gitlive.firebase.firestore.firestore
  *
  * Every listener of the old instance stops for good, and everyone has to ask [db] for the instance again.
  */
-class FirestoreLocalDataCleaner(
-    private val db: () -> FirebaseFirestore = { Firebase.firestore },
-) : LocalDataCleaner {
+class FirestoreLocalDataCleaner(private val db: () -> FirebaseFirestore = { Firebase.firestore }) : LocalDataCleaner {
 
     override suspend fun clear() {
         val old = db()

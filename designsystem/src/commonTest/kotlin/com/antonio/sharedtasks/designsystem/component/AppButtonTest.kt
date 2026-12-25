@@ -3,10 +3,11 @@ package com.antonio.sharedtasks.designsystem.component
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -44,7 +45,6 @@ import com.antonio.sharedtasks.designsystem.theme.DarkColors
 import com.antonio.sharedtasks.designsystem.theme.LightColors
 import com.antonio.sharedtasks.designsystem.theme.Sizes
 import com.antonio.sharedtasks.designsystem.theme.resolveColors
-import androidx.compose.ui.graphics.Color
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -59,8 +59,7 @@ class AppButtonTest : ComposeTestBase() {
     private fun eachMode(block: ComposeUiTest.(dark: Boolean, colors: AppColors) -> Unit) =
         modes.forEach { (dark, colors) -> runComposeUiTest { block(dark, colors) } }
 
-    private fun eachStyle(block: ComposeUiTest.(style: ButtonStyle) -> Unit) =
-        styles.forEach { style -> runComposeUiTest { block(style) } }
+    private fun eachStyle(block: ComposeUiTest.(style: ButtonStyle) -> Unit) = styles.forEach { style -> runComposeUiTest { block(style) } }
 
     private fun ComposeUiTest.showButton(
         style: ButtonStyle,
@@ -76,15 +75,15 @@ class AppButtonTest : ComposeTestBase() {
     ) {
         setThemedContent(darkTheme = dark, highContrast = highContrast, fontScale = fontScale, keyboardInput = keyboardInput) {
             Box(Modifier.then(if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
-              Box(Modifier.testTag("area").background(AppTheme.colors.background).padding(24.dp)) {
-                AppButton(
-                    text = text,
-                    onClick = onClick,
-                    modifier = Modifier.testTag("button").then(if (width != null) Modifier.width(width) else Modifier),
-                    style = style,
-                    enabled = enabled,
-                )
-              }
+                Box(Modifier.testTag("area").background(AppTheme.colors.background).padding(24.dp)) {
+                    AppButton(
+                        text = text,
+                        onClick = onClick,
+                        modifier = Modifier.testTag("button").then(if (width != null) Modifier.width(width) else Modifier),
+                        style = style,
+                        enabled = enabled,
+                    )
+                }
             }
         }
         waitForIdle()

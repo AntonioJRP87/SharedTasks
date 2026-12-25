@@ -41,15 +41,9 @@ fun Modifier.focusRing(shape: Shape = RectangleShape): Modifier {
  * primary color does not stand out enough.
  */
 @Composable
-fun Modifier.focusRing(
-    visible: Boolean,
-    shape: Shape = RectangleShape,
-    color: Color = AppTheme.colors.primary,
-): Modifier {
-    return drawWithContent {
-        drawContent()
-        if (visible) drawFocusRing(shape, color)
-    }
+fun Modifier.focusRing(visible: Boolean, shape: Shape = RectangleShape, color: Color = AppTheme.colors.primary): Modifier = drawWithContent {
+    drawContent()
+    if (visible) drawFocusRing(shape, color)
 }
 
 private fun DrawScope.drawFocusRing(shape: Shape, color: Color) {

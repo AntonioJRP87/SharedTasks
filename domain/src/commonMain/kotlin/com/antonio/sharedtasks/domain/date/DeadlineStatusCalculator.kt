@@ -19,6 +19,7 @@ fun Deadline.status(now: Instant, zone: TimeZone): DeadlineStatus {
             daysRemaining = today.daysUntil(date),
             isOverdue = today > date,
         )
+
         is Deadline.DayAndTime -> DeadlineStatus(
             daysRemaining = today.daysUntil(instant.toLocalDateTime(zone).date),
             isOverdue = now >= instant,

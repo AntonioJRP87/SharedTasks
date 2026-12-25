@@ -46,12 +46,7 @@ private val OutlineWidth = 2.dp
  * for reduced motion. The touch target is at least the minimum size even though the track is smaller.
  */
 @Composable
-fun AppSwitch(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-) {
+fun AppSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val look = switchLook(checked, enabled, AppTheme.colors)
@@ -99,13 +94,16 @@ private class SwitchLook(val track: Color, val thumb: Color, val mark: Color, va
 
 private fun switchLook(checked: Boolean, enabled: Boolean, colors: AppColors): SwitchLook = when {
     enabled && checked -> SwitchLook(colors.primary, colors.onPrimary, colors.primary, outline = null)
+
     enabled -> SwitchLook(
         track = colors.surface,
         thumb = colors.switchOff,
         mark = colors.switchOff,
         outline = ControlOutline(colors.switchOff, dashed = false, width = OutlineWidth),
     )
+
     checked -> SwitchLook(colors.border, colors.controlBorder, colors.border, outline = null)
+
     else -> SwitchLook(
         track = Color.Transparent,
         thumb = colors.controlBorder,

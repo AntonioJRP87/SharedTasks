@@ -18,9 +18,7 @@ import kotlinx.coroutines.flow.map
  * Paths are in [FirestorePaths].
  * Documents are read with local estimates for pending server times, so a change made offline shows at once.
  */
-class FirestoreTaskSource(
-    private val db: () -> FirebaseFirestore = { Firebase.firestore },
-) : TaskSource {
+class FirestoreTaskSource(private val db: () -> FirebaseFirestore = { Firebase.firestore }) : TaskSource {
 
     // Asked for each time: clearing the cache shuts the instance down (FirestoreLocalDataCleaner).
     private val firestore get() = db()
@@ -29,14 +27,16 @@ class FirestoreTaskSource(
 
     private fun task(householdId: String, taskId: String): DocumentReference = firestore.document(FirestorePaths.task(householdId, taskId))
 
-    private fun activity(householdId: String, taskId: String): CollectionReference =
-        firestore.collection(FirestorePaths.activity(householdId, taskId))
+    private fun activity(householdId: String, taskId: String): CollectionReference = firestore.collection(FirestorePaths.activity(householdId, taskId))
 
     override fun observeTasks(householdId: String): Flow<List<SourceDoc<TaskDto>>> =
         tasks(householdId).snapshots(includeMetadataChanges = true).map { snapshot ->
             snapshot.documents.mapNotNull { doc ->
                 // A document that cannot be read is left out instead of breaking the whole list.
-                runCatching { SourceDoc(doc.id, doc.data(TaskDto.serializer(), ServerTimestampBehavior.ESTIMATE), doc.metadata.hasPendingWrites) }.getOrNull()
+                runCatching {
+                    val dto = doc.data(TaskDto.serializer(), ServerTimestampBehavior.ESTIMATE)
+                    SourceDoc(doc.id, dto, doc.metadata.hasPendingWrites)
+                }.getOrNull()
             }
         }
 
@@ -45,14 +45,20 @@ class FirestoreTaskSource(
             if (!doc.exists) {
                 null
             } else {
-                runCatching { SourceDoc(doc.id, doc.data(TaskDto.serializer(), ServerTimestampBehavior.ESTIMATE), doc.metadata.hasPendingWrites) }.getOrNull()
+                runCatching {
+                    val dto = doc.data(TaskDto.serializer(), ServerTimestampBehavior.ESTIMATE)
+                    SourceDoc(doc.id, dto, doc.metadata.hasPendingWrites)
+                }.getOrNull()
             }
         }
 
     override fun observeActivity(householdId: String, taskId: String): Flow<List<SourceDoc<ActivityDto>>> =
         activity(householdId, taskId).snapshots(includeMetadataChanges = true).map { snapshot ->
             snapshot.documents.mapNotNull { doc ->
-                runCatching { SourceDoc(doc.id, doc.data(ActivityDto.serializer(), ServerTimestampBehavior.ESTIMATE), doc.metadata.hasPendingWrites) }.getOrNull()
+                runCatching {
+                    val dto = doc.data(ActivityDto.serializer(), ServerTimestampBehavior.ESTIMATE)
+                    SourceDoc(doc.id, dto, doc.metadata.hasPendingWrites)
+                }.getOrNull()
             }
         }
 
@@ -61,11 +67,14 @@ class FirestoreTaskSource(
         for (write in writes) {
             when (write) {
                 is TaskWrite.Create -> batch.set(task(householdId, write.taskId), TaskDto.serializer(), write.dto)
+
                 is TaskWrite.AddActivity ->
                     batch.set(activity(householdId, write.taskId).document(write.entryId), ActivityDto.serializer(), write.dto)
+
                 is TaskWrite.Count -> batch.updateFields(firestore.document(FirestorePaths.taskCount(householdId))) {
                     "visible" to FieldValue.increment(write.delta)
                 }
+
                 is TaskWrite.Update -> batch.updateFields(task(householdId, write.taskId)) {
                     for ((field, value) in write.fields) {
                         when (value) {

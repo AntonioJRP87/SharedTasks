@@ -30,14 +30,21 @@ class HouseholdRepositoryImplTest {
     private val connectivity = FakeConnectivity()
     private var ids = 0
     private val repository = HouseholdRepositoryImpl(
-        pairing, households, FakeCurrentUser(PersonId("ana")), connectivity, newId = { "id-${++ids}" },
+        pairing,
+        households,
+        FakeCurrentUser(PersonId("ana")),
+        connectivity,
+        newId = { "id-${++ids}" },
     )
     private val request = RequestId("request-1")
     private val alone = Household("h-ana", listOf(PersonId("ana")))
     private val pair = Household("h-both", listOf(PersonId("bea"), PersonId("ana")))
 
     private fun codeResponse() = PairingResponse(
-        "DONE", householdId = "h-ana", inviteCode = "ABCD2345", inviteExpiresAt = "2026-12-25T10:30:00.000Z",
+        "DONE",
+        householdId = "h-ana",
+        inviteCode = "ABCD2345",
+        inviteExpiresAt = "2026-12-25T10:30:00.000Z",
     )
 
     private val code = InviteCode("ABCD2345", Instant.parse("2026-12-25T10:30:00Z"))

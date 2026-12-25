@@ -13,13 +13,7 @@ internal const val UI_MIN = 3.0
  * A foreground/background pair of the design kit's contrast table.
  * [documentedRatio] is the ratio written in design/tokens/contrastes.md.
  */
-internal data class ContrastCase(
-    val name: String,
-    val foreground: Color,
-    val background: Color,
-    val minimum: Double,
-    val documentedRatio: Double,
-)
+internal data class ContrastCase(val name: String, val foreground: Color, val background: Color, val minimum: Double, val documentedRatio: Double)
 
 /** Returns one message per case below its minimum, naming the pair and its actual ratio. */
 internal fun contrastFailures(cases: List<ContrastCase>): List<String> = cases.mapNotNull { case ->

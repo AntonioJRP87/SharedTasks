@@ -29,23 +29,19 @@ class PostponeReassignTest {
 
     private fun day(y: Int, m: Int, d: Int) = Deadline.DayOnly(LocalDate(y, m, d))
 
-    private fun task(
-        deadline: Deadline = day(2026, 12, 20),
-        responsible: Responsible = Responsible.Person(ana),
-        status: TaskStatus = TaskStatus.PENDING,
-    ) = Task(
-        id = "t1",
-        title = "Boiler",
-        deadline = deadline,
-        responsible = responsible,
-        repeat = Repeat.NONE,
-        status = status,
-        createdBy = ana,
-        createdAt = Instant.parse("2026-01-01T00:00:00Z"),
-    )
+    private fun task(deadline: Deadline = day(2026, 12, 20), responsible: Responsible = Responsible.Person(ana), status: TaskStatus = TaskStatus.PENDING) =
+        Task(
+            id = "t1",
+            title = "Boiler",
+            deadline = deadline,
+            responsible = responsible,
+            repeat = Repeat.NONE,
+            status = status,
+            createdBy = ana,
+            createdAt = Instant.parse("2026-01-01T00:00:00Z"),
+        )
 
-    private fun postpone(task: Task, to: Deadline) =
-        PostponeTask(task, to, by = ben, activityId = "act", now = now, zone = madrid)
+    private fun postpone(task: Task, to: Deadline) = PostponeTask(task, to, by = ben, activityId = "act", now = now, zone = madrid)
 
     private fun reassign(task: Task, to: Responsible, household: Household = couple) =
         ReassignTask(task, to, household, by = ben, activityId = "act", now = now)

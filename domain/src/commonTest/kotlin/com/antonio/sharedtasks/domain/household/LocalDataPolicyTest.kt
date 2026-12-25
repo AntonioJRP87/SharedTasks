@@ -12,8 +12,7 @@ class LocalDataPolicyTest {
 
     private fun household(id: String, vararg members: String) = Household(id, members.map { PersonId(it) })
 
-    private fun shouldClear(previous: Household?, current: Household?) =
-        LocalDataPolicy.shouldClearLocalData(previous, current, me)
+    private fun shouldClear(previous: Household?, current: Household?) = LocalDataPolicy.shouldClearLocalData(previous, current, me)
 
     @Test
     fun linkingDoesNotClearAnything() {

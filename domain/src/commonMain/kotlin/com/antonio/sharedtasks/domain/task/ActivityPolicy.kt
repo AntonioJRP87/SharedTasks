@@ -15,13 +15,7 @@ object ActivityPolicy {
      * The lines to write when [old] becomes [new]: a date change and a responsible change are noted,
      * a title change is not. [idFor] gives the id of the line of each kind, so this stays free of randomness.
      */
-    fun entriesForEdit(
-        old: Task,
-        new: Task,
-        by: PersonId,
-        now: Instant,
-        idFor: (ActivityKind) -> String,
-    ): List<ActivityEntry> = buildList {
+    fun entriesForEdit(old: Task, new: Task, by: PersonId, now: Instant, idFor: (ActivityKind) -> String): List<ActivityEntry> = buildList {
         if (new.deadline != old.deadline) {
             add(ActivityEntry(idFor(ActivityKind.DATE_CHANGED), ActivityKind.DATE_CHANGED, by, now, new.deadline.asDetail()))
         }
@@ -31,8 +25,7 @@ object ActivityPolicy {
     }
 
     /** Oldest first; lines at the same instant are ordered by id so the order is the same everywhere. */
-    fun chronological(entries: List<ActivityEntry>): List<ActivityEntry> =
-        entries.sortedWith(compareBy<ActivityEntry> { it.at }.thenBy { it.id })
+    fun chronological(entries: List<ActivityEntry>): List<ActivityEntry> = entries.sortedWith(compareBy<ActivityEntry> { it.at }.thenBy { it.id })
 }
 
 internal fun Deadline.asDetail(): String = when (this) {

@@ -82,8 +82,7 @@ class TaskCardTest : ComposeTestBase() {
         waitForIdle()
     }
 
-    private fun ComposeUiTest.textBounds(text: String) =
-        onNode(hasText(text), useUnmergedTree = true).getBoundsInRoot()
+    private fun ComposeUiTest.textBounds(text: String) = onNode(hasText(text), useUnmergedTree = true).getBoundsInRoot()
 
     // --- Look ---
 
@@ -100,7 +99,11 @@ class TaskCardTest : ComposeTestBase() {
         val d = textBounds(date)
         assertTrue(area.countNear(colors.textSecondary, d.left.value, d.right.value, d.top.value, d.bottom.value) >= 8, "date color, dark=$dark")
         // The soft edges of the main text color are also gray, so the main color itself must be absent
-        assertEquals(0, area.countNear(colors.text, d.left.value, d.right.value, d.top.value, d.bottom.value), "the date must not use the main text color, dark=$dark")
+        assertEquals(
+            0,
+            area.countNear(colors.text, d.left.value, d.right.value, d.top.value, d.bottom.value),
+            "the date must not use the main text color, dark=$dark",
+        )
     }
 
     @Test

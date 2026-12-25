@@ -14,10 +14,7 @@ import kotlin.time.Duration.Companion.seconds
  * Asks the server, never the cache, for the own pointer: no platform code and no permissions. Only "unavailable" or no
  * answer in time count as offline; any other failure is left for the operation itself to report.
  */
-class FirestoreConnectivity(
-    private val currentUser: CurrentUser,
-    private val db: () -> FirebaseFirestore = { Firebase.firestore },
-) : Connectivity {
+class FirestoreConnectivity(private val currentUser: CurrentUser, private val db: () -> FirebaseFirestore = { Firebase.firestore }) : Connectivity {
 
     // Asked for each time: clearing the cache shuts the instance down (FirestoreLocalDataCleaner).
     private val firestore get() = db()

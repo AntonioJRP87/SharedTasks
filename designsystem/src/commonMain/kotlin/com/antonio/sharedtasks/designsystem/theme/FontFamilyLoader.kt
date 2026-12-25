@@ -5,7 +5,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.FontResource
@@ -14,6 +13,7 @@ import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import sharedtasks.designsystem.generated.resources.Res
 import sharedtasks.designsystem.generated.resources.atkinson_hyperlegible_bold
 import sharedtasks.designsystem.generated.resources.atkinson_hyperlegible_regular
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Atkinson Hyperlegible, bundled with the app. The system font is used until the fonts are known to
@@ -40,12 +40,11 @@ internal fun rememberFontFamily(regular: FontResource, bold: FontResource): Font
 }
 
 @OptIn(ExperimentalResourceApi::class)
-internal suspend fun canReadFont(font: FontResource): Boolean =
-    try {
-        getFontResourceBytes(getSystemResourceEnvironment(), font)
-        true
-    } catch (cancellation: CancellationException) {
-        throw cancellation
-    } catch (error: Exception) {
-        false
-    }
+internal suspend fun canReadFont(font: FontResource): Boolean = try {
+    getFontResourceBytes(getSystemResourceEnvironment(), font)
+    true
+} catch (cancellation: CancellationException) {
+    throw cancellation
+} catch (error: Exception) {
+    false
+}

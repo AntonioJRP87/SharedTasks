@@ -13,9 +13,8 @@ import kotlinx.datetime.TimeZone
  *
  * @param read where the zone comes from; it is a parameter so that tests can control it.
  */
-fun deviceTimeZoneOrUtc(read: () -> TimeZone = { TimeZone.currentSystemDefault() }): TimeZone =
-    try {
-        read()
-    } catch (e: IllegalTimeZoneException) {
-        TimeZone.UTC
-    }
+fun deviceTimeZoneOrUtc(read: () -> TimeZone = { TimeZone.currentSystemDefault() }): TimeZone = try {
+    read()
+} catch (e: IllegalTimeZoneException) {
+    TimeZone.UTC
+}

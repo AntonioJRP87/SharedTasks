@@ -10,11 +10,7 @@ import kotlinx.serialization.Serializable
 
 /** `kind` is "DAY" (with [day] as yyyy-MM-dd, so it never changes day with the time zone) or "INSTANT". */
 @Serializable
-data class DeadlineDto(
-    val kind: String,
-    val day: String?,
-    val instant: Timestamp?,
-)
+data class DeadlineDto(val kind: String, val day: String?, val instant: Timestamp?)
 
 @Serializable
 data class TaskDto(
@@ -34,10 +30,7 @@ data class TaskDto(
 
 /** A missing name is kept missing (not written); an empty one is kept empty. */
 @Serializable
-data class ProfileDto(
-    val name: String? = null,
-    val color: String,
-)
+data class ProfileDto(val name: String? = null, val color: String)
 
 @Serializable
 data class PreferencesDto(
@@ -50,43 +43,22 @@ data class PreferencesDto(
 )
 
 @Serializable
-data class DeviceDto(
-    val token: String,
-    val platform: String,
-    val updatedAt: BaseTimestamp?,
-)
+data class DeviceDto(val token: String, val platform: String, val updatedAt: BaseTimestamp?)
 
 @Serializable
-data class ActivityDto(
-    val kind: String,
-    val by: String?,
-    val at: BaseTimestamp?,
-    val detail: String?,
-)
+data class ActivityDto(val kind: String, val by: String?, val at: BaseTimestamp?, val detail: String?)
 
 @Serializable
-data class NoticeDto(
-    val person: String,
-    val kind: String,
-    val dueKey: String,
-    val sentAt: BaseTimestamp?,
-)
+data class NoticeDto(val person: String, val kind: String, val dueKey: String, val sentAt: BaseTimestamp?)
 
 /** Written only by the server. */
 @Serializable
-data class InviteDto(
-    val code: String,
-    val expiresAt: BaseTimestamp?,
-)
+data class InviteDto(val code: String, val expiresAt: BaseTimestamp?)
 
 /** Written only by the server: the household a person belongs to. */
 @Serializable
-data class MembershipDto(
-    val householdId: String,
-)
+data class MembershipDto(val householdId: String)
 
 /** Written only by the server: who is in the household. */
 @Serializable
-data class HouseholdDto(
-    val members: List<String>,
-)
+data class HouseholdDto(val members: List<String>)

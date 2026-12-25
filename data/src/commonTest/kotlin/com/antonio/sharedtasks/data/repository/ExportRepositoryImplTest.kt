@@ -42,7 +42,14 @@ class ExportRepositoryImplTest {
     private fun repo() = ExportRepositoryImpl(users, households, tasks, householdId, FakeCurrentUser(ana))
 
     private fun task(id: String, responsible: Responsible) = Task(
-        id, "Task $id", Deadline.DayOnly(LocalDate(2027, 1, 10)), responsible, Repeat.NONE, TaskStatus.PENDING, ana, at,
+        id,
+        "Task $id",
+        Deadline.DayOnly(LocalDate(2027, 1, 10)),
+        responsible,
+        Repeat.NONE,
+        TaskStatus.PENDING,
+        ana,
+        at,
     )
 
     private fun seedTask(task: Task) = tasks.seed("h1", task.id, task.toDto().copy(createdAt = at.toTimestamp(), updatedAt = at.toTimestamp()))

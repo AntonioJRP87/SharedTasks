@@ -23,8 +23,8 @@ import com.antonio.sharedtasks.designsystem.gallery.TextFieldSection
 import com.antonio.sharedtasks.designsystem.gallery.UndoMessageSection
 import com.antonio.sharedtasks.designsystem.setThemedContent
 import com.antonio.sharedtasks.designsystem.theme.AppTheme
-import kotlin.test.Test
 import org.robolectric.annotation.Config
+import kotlin.test.Test
 
 /**
  * One screenshot of every component, in light mode, dark mode and with text at 200 %, compared with
@@ -41,12 +41,7 @@ class ComponentSnapshotTest : ComposeTestBase() {
         Text200("texto200", false, 2f),
     }
 
-    private fun snapshot(
-        component: String,
-        mode: Mode,
-        tag: String = "snapshot",
-        content: @Composable () -> Unit,
-    ) = runComposeUiTest {
+    private fun snapshot(component: String, mode: Mode, tag: String = "snapshot", content: @Composable () -> Unit) = runComposeUiTest {
         setThemedContent(darkTheme = mode.dark, fontScale = mode.fontScale, reducedMotion = true) {
             Box(Modifier.testTag("snapshot").width(390.dp).background(AppTheme.colors.background).padding(bottom = 4.dp)) { content() }
         }
@@ -55,38 +50,56 @@ class ComponentSnapshotTest : ComposeTestBase() {
     }
 
     @Test fun buttonsLight() = snapshot("buttons", Mode.Light) { ButtonsSection() }
+
     @Test fun buttonsDark() = snapshot("buttons", Mode.Dark) { ButtonsSection() }
+
     @Test fun buttonsText200() = snapshot("buttons", Mode.Text200) { ButtonsSection() }
 
     @Test fun textFieldLight() = snapshot("text_field", Mode.Light) { TextFieldSection() }
+
     @Test fun textFieldDark() = snapshot("text_field", Mode.Dark) { TextFieldSection() }
+
     @Test fun textFieldText200() = snapshot("text_field", Mode.Text200) { TextFieldSection() }
 
     @Test fun chipsLight() = snapshot("chips", Mode.Light) { ChipsSection() }
+
     @Test fun chipsDark() = snapshot("chips", Mode.Dark) { ChipsSection() }
+
     @Test fun chipsText200() = snapshot("chips", Mode.Text200) { ChipsSection() }
 
     @Test fun statusLabelsLight() = snapshot("status_labels", Mode.Light) { StatusLabelsSection() }
+
     @Test fun statusLabelsDark() = snapshot("status_labels", Mode.Dark) { StatusLabelsSection() }
+
     @Test fun statusLabelsText200() = snapshot("status_labels", Mode.Text200) { StatusLabelsSection() }
 
     @Test fun taskCardLight() = snapshot("task_card", Mode.Light) { TaskCardSection() }
+
     @Test fun taskCardDark() = snapshot("task_card", Mode.Dark) { TaskCardSection() }
+
     @Test fun taskCardText200() = snapshot("task_card", Mode.Text200) { TaskCardSection() }
 
     @Test fun personsLight() = snapshot("persons", Mode.Light) { PersonsSection() }
+
     @Test fun personsDark() = snapshot("persons", Mode.Dark) { PersonsSection() }
+
     @Test fun personsText200() = snapshot("persons", Mode.Text200) { PersonsSection() }
 
     @Test fun switchLight() = snapshot("switch", Mode.Light) { SwitchSection() }
+
     @Test fun switchDark() = snapshot("switch", Mode.Dark) { SwitchSection() }
+
     @Test fun switchText200() = snapshot("switch", Mode.Text200) { SwitchSection() }
 
     @Test fun bottomSheetLight() = snapshot("bottom_sheet", Mode.Light, GALLERY_SHEET_TAG) { BottomSheetSection(initiallyOpen = true) }
+
     @Test fun bottomSheetDark() = snapshot("bottom_sheet", Mode.Dark, GALLERY_SHEET_TAG) { BottomSheetSection(initiallyOpen = true) }
+
     @Test fun bottomSheetText200() = snapshot("bottom_sheet", Mode.Text200, GALLERY_SHEET_TAG) { BottomSheetSection(initiallyOpen = true) }
 
     @Test fun undoMessageLight() = snapshot("undo_message", Mode.Light) { UndoMessageSection() }
+
     @Test fun undoMessageDark() = snapshot("undo_message", Mode.Dark) { UndoMessageSection() }
+
     @Test fun undoMessageText200() = snapshot("undo_message", Mode.Text200) { UndoMessageSection() }
 }

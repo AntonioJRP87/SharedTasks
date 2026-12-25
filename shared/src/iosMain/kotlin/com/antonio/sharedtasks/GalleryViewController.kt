@@ -10,6 +10,4 @@ import platform.UIKit.UIViewController
  * Only the `Dev` build of the iOS app calls it (see `ContentView.swift`).
  */
 @Suppress("FunctionName")
-fun GalleryViewController(): UIViewController {
-    return ComposeUIViewController { SharedTasksTheme { ComponentGallery() } }
-}
+fun GalleryViewController(): UIViewController = ComposeUIViewController { SharedTasksTheme { ComponentGallery() } }

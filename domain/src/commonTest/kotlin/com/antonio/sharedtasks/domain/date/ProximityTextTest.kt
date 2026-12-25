@@ -10,8 +10,7 @@ import kotlin.time.Instant
 
 class ProximityTextTest {
 
-    private fun text(daysRemaining: Int, isOverdue: Boolean) =
-        DeadlineStatus(daysRemaining, isOverdue).proximityText()
+    private fun text(daysRemaining: Int, isOverdue: Boolean) = DeadlineStatus(daysRemaining, isOverdue).proximityText()
 
     @Test
     fun twoOrMoreDaysAheadSaysDueInNDays() {

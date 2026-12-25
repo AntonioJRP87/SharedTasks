@@ -97,12 +97,7 @@ fun UndoSnackbarHost(state: UndoMessageState, modifier: Modifier = Modifier) {
  * undo button has the focus or is being pressed, in which case the message should not be closed.
  */
 @Composable
-fun UndoSnackbar(
-    message: String,
-    onUndo: () -> Unit,
-    modifier: Modifier = Modifier,
-    onHeldChange: (Boolean) -> Unit = {},
-) {
+fun UndoSnackbar(message: String, onUndo: () -> Unit, modifier: Modifier = Modifier, onHeldChange: (Boolean) -> Unit = {}) {
     val colors = AppTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()

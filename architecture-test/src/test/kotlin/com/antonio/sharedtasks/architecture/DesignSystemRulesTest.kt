@@ -97,9 +97,7 @@ class DesignSystemRulesTest {
         }
     }
 
-    private fun withoutComments(source: String): String =
-        source.replace(Regex("""/\*[\s\S]*?\*/"""), "").replace(Regex("""//[^\n]*"""), "")
+    private fun withoutComments(source: String): String = source.replace(Regex("""/\*[\s\S]*?\*/"""), "").replace(Regex("""//[^\n]*"""), "")
 
-    private fun stringLiterals(source: String): List<String> =
-        Regex(""""((?:[^"\\]|\\.)*)"""").findAll(source).map { it.groupValues[1] }.toList()
+    private fun stringLiterals(source: String): List<String> = Regex(""""((?:[^"\\]|\\.)*)"""").findAll(source).map { it.groupValues[1] }.toList()
 }

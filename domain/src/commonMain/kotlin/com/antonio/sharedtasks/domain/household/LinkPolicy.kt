@@ -12,16 +12,10 @@ import com.antonio.sharedtasks.domain.task.seriesRoot
 import com.antonio.sharedtasks.domain.task.taggedTaskId
 
 /** A task with its activity. */
-data class TaskRecord(
-    val task: Task,
-    val activity: List<ActivityEntry> = emptyList(),
-)
+data class TaskRecord(val task: Task, val activity: List<ActivityEntry> = emptyList())
 
 /** A household with all its tasks: what linking, unlinking and deleting an account move around. */
-data class HouseholdContent(
-    val household: Household,
-    val tasks: List<TaskRecord> = emptyList(),
-)
+data class HouseholdContent(val household: Household, val tasks: List<TaskRecord> = emptyList())
 
 /**
  * The rules of linking, unlinking and deleting an account, as pure functions over [HouseholdContent].
@@ -38,11 +32,7 @@ object LinkPolicy {
      * When both have a task with the same id, none is lost or overwritten: the owner of the code keeps theirs and the
      * other person's tasks take their name inside the id (FR-14 of spec 006), the way the server does it.
      */
-    fun link(
-        ownerHome: HouseholdContent,
-        requesterHome: HouseholdContent,
-        newHouseholdId: String,
-    ): DomainResult<HouseholdContent> {
+    fun link(ownerHome: HouseholdContent, requesterHome: HouseholdContent, newHouseholdId: String): DomainResult<HouseholdContent> {
         val owners = ownerHome.household.members
         val requesters = requesterHome.household.members
         if (owners.size != 1 || requesters.size != 1 || owners == requesters) return notPossible
@@ -60,10 +50,7 @@ object LinkPolicy {
      * Each person keeps the tasks they are responsible for, and gets a copy of the tasks of both with
      * themselves as the only responsible, with their history and activity (FR-12).
      */
-    fun unlink(
-        content: HouseholdContent,
-        newHouseholdId: (PersonId) -> String,
-    ): DomainResult<Map<PersonId, HouseholdContent>> {
+    fun unlink(content: HouseholdContent, newHouseholdId: (PersonId) -> String): DomainResult<Map<PersonId, HouseholdContent>> {
         val members = content.household.members
         if (members.size != 2) return notPossible
         return DomainResult.Success(
@@ -80,11 +67,7 @@ object LinkPolicy {
      * What the partner keeps when [leaving] deletes their account: their own tasks and a copy of those of both.
      * Nothing that identifies the person who left is kept (FR-40, FR-41). Null if nobody is left.
      */
-    fun afterAccountDeleted(
-        content: HouseholdContent,
-        leaving: PersonId,
-        newHouseholdId: String,
-    ): DomainResult<HouseholdContent?> {
+    fun afterAccountDeleted(content: HouseholdContent, leaving: PersonId, newHouseholdId: String): DomainResult<HouseholdContent?> {
         if (leaving !in content.household.members) return notPossible
         val partner = content.household.members.singleOrNull { it != leaving }
             ?: return DomainResult.Success(null)

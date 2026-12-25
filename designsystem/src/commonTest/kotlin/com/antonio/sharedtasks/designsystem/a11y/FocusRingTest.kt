@@ -41,10 +41,7 @@ class FocusRingTest : ComposeTestBase() {
 
     private class Scene(val density: Density, val focusManager: FocusManager)
 
-    private fun ComposeUiTest.show(
-        dark: Boolean = false,
-        shape: Shape = RectangleShape,
-    ): Scene {
+    private fun ComposeUiTest.show(dark: Boolean = false, shape: Shape = RectangleShape): Scene {
         var density: Density? = null
         var focusManager: FocusManager? = null
         setContent {

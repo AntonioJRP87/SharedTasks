@@ -35,8 +35,14 @@ class HouseholdChangeHandlerTest {
     private val handler = HouseholdChangeHandler(households, tasks, cleaner, FakeCurrentUser(PersonId("ana")))
 
     private val task = Task(
-        "t1", "Boiler", Deadline.DayOnly(LocalDate(2027, 3, 1)), Responsible.Person(PersonId("ana")),
-        Repeat.NONE, TaskStatus.PENDING, PersonId("ana"), Instant.fromEpochSeconds(1_800_000_000),
+        "t1",
+        "Boiler",
+        Deadline.DayOnly(LocalDate(2027, 3, 1)),
+        Responsible.Person(PersonId("ana")),
+        Repeat.NONE,
+        TaskStatus.PENDING,
+        PersonId("ana"),
+        Instant.fromEpochSeconds(1_800_000_000),
     )
 
     private suspend fun settle() = repeat(30) { yield() }

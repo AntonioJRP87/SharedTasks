@@ -10,10 +10,8 @@ object InviteCodes {
     const val LENGTH = 8
 
     /** What was typed, without spaces or dashes and in capitals. Nothing else is changed. */
-    fun normalize(text: String): String =
-        text.filterNot { it.isWhitespace() || it == '-' }.uppercase()
+    fun normalize(text: String): String = text.filterNot { it.isWhitespace() || it == '-' }.uppercase()
 
     /** True for a normalized code that could be one: the right length and only characters of the alphabet. */
-    fun isWellFormed(code: String): Boolean =
-        code.length == LENGTH && code.all { it in ALPHABET }
+    fun isWellFormed(code: String): Boolean = code.length == LENGTH && code.all { it in ALPHABET }
 }

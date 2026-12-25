@@ -32,10 +32,7 @@ import kotlin.time.Instant
  * Tasks of the household of the current person. Every change is written field by field, in one batch together
  * with its activity lines, so two people changing different fields keep both changes (FR-36).
  */
-class TaskRepositoryImpl(
-    private val source: TaskSource,
-    private val households: HouseholdIdProvider,
-) : TaskRepository {
+class TaskRepositoryImpl(private val source: TaskSource, private val households: HouseholdIdProvider) : TaskRepository {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun <T> inHousehold(block: (String) -> Flow<T>, whenNone: T): Flow<T> =
@@ -66,8 +63,7 @@ class TaskRepositoryImpl(
         TaskWrite.AddActivity(task.id, activity.id, activity.toDto()),
     )
 
-    override suspend fun update(previous: Task, update: TaskUpdate): DomainResult<Unit> =
-        write(*changes(previous, update.task, update.activity).toTypedArray())
+    override suspend fun update(previous: Task, update: TaskUpdate): DomainResult<Unit> = write(*changes(previous, update.task, update.activity).toTypedArray())
 
     override suspend fun complete(previous: Task, result: CompletionResult): DomainResult<Unit> {
         val writes = changes(previous, result.completed, listOf(result.activity)) +
@@ -75,8 +71,7 @@ class TaskRepositoryImpl(
         return write(*writes.toTypedArray())
     }
 
-    override suspend fun delete(previous: Task, deleted: Task): DomainResult<Unit> =
-        write(*changes(previous, deleted, emptyList()).toTypedArray())
+    override suspend fun delete(previous: Task, deleted: Task): DomainResult<Unit> = write(*changes(previous, deleted, emptyList()).toTypedArray())
 
     override suspend fun undo(current: Task, result: UndoResult): DomainResult<Unit> {
         val writes = changes(current, result.task, emptyList()).toMutableList()
@@ -118,8 +113,10 @@ class TaskRepositoryImpl(
         val delta = writes.sumOf { write ->
             when {
                 write is TaskWrite.Create -> 1
+
                 write is TaskWrite.Update && TaskFields.DELETED_AT in write.fields ->
                     if (write.fields[TaskFields.DELETED_AT] == null) 1 else -1
+
                 else -> 0
             }
         }
@@ -128,14 +125,12 @@ class TaskRepositoryImpl(
 
     private fun notFound(): DomainResult<Unit> = DomainResult.Failure(DomainError.NotFound)
 
-    private suspend fun guard(block: suspend () -> DomainResult<Unit>): DomainResult<Unit> =
-        try {
-            block()
-        } catch (e: Throwable) {
-            DomainResult.Failure(e.toDomainError())
-        }
+    private suspend fun guard(block: suspend () -> DomainResult<Unit>): DomainResult<Unit> = try {
+        block()
+    } catch (e: Throwable) {
+        DomainResult.Failure(e.toDomainError())
+    }
 }
 
 internal fun SourceDoc<com.antonio.sharedtasks.data.dto.TaskDto>.toSynced(): Synced<Task>? =
     (data.toDomain(id) as? DomainResult.Success)?.value?.let { Synced(it, hasPendingWrites) }
-

@@ -229,8 +229,7 @@ class FakePairingBackend(var now: Instant) {
 
     private fun <T> success(value: T): DomainResult<T> = DomainResult.Success(value)
 
-    private fun <T> withConnection(block: () -> DomainResult<T>): DomainResult<T> =
-        if (online) block() else DomainResult.Failure(DomainError.NoConnection)
+    private fun <T> withConnection(block: () -> DomainResult<T>): DomainResult<T> = if (online) block() else DomainResult.Failure(DomainError.NoConnection)
 
     private companion object {
         const val ACCOUNT_FAILURE_LIMIT = 5

@@ -55,21 +55,19 @@ class HouseholdChangeHandler(
         }
     }
 
-    private fun observe(uid: String): Flow<Seen> =
-        households.observeHouseholdId(uid).distinctUntilChanged().flatMapLatest { id ->
-            if (id == null) flowOf(Seen(null, unsent = false)) else observeHousehold(id)
-        }
+    private fun observe(uid: String): Flow<Seen> = households.observeHouseholdId(uid).distinctUntilChanged().flatMapLatest { id ->
+        if (id == null) flowOf(Seen(null, unsent = false)) else observeHousehold(id)
+    }
 
     // The old household stops being readable once the pointer moves: what was last seen of it is what counts.
-    private fun observeHousehold(id: String): Flow<Seen> =
-        households.observeHousehold(id)
-            .mapNotNull { dto -> (dto?.toDomain(id) as? DomainResult.Success)?.value }
-            .catch { }
-            .flatMapLatest { household ->
-                tasks.observeTasks(id)
-                    .map { docs -> Seen(household, unsent = docs.any { it.hasPendingWrites }) }
-                    .catch { }
-            }
+    private fun observeHousehold(id: String): Flow<Seen> = households.observeHousehold(id)
+        .mapNotNull { dto -> (dto?.toDomain(id) as? DomainResult.Success)?.value }
+        .catch { }
+        .flatMapLatest { household ->
+            tasks.observeTasks(id)
+                .map { docs -> Seen(household, unsent = docs.any { it.hasPendingWrites }) }
+                .catch { }
+        }
 
     private suspend fun changedEnoughToClear(seen: Seen, me: PersonId): Boolean {
         val previous = last

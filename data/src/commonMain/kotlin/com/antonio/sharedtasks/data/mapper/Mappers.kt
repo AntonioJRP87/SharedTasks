@@ -184,12 +184,17 @@ private fun NoticeKind.asText(): String = when (this) {
 
 private fun parseNoticeKind(text: String): NoticeKind? = when {
     text == "DAYS_30" -> NoticeKind.Days30
+
     text == "DAYS_7" -> NoticeKind.Days7
+
     text == "DUE_DAY" -> NoticeKind.DueDay
+
     text.startsWith(ESCALATION_PREFIX) -> text.removePrefix(ESCALATION_PREFIX).toIntOrNull()
         ?.takeIf { it in 1..NoticeKind.MAX_ESCALATION_DAYS }?.let { NoticeKind.Escalation(it) }
+
     text.startsWith(PARTNER_REMINDER_PREFIX) -> runCatching { LocalDate.parse(text.removePrefix(PARTNER_REMINDER_PREFIX)) }
         .getOrNull()?.let { NoticeKind.PartnerReminder(it) }
+
     else -> null
 }
 
@@ -200,6 +205,5 @@ fun InviteDto.toDomain(): DomainResult<InviteCode> {
     return DomainResult.Success(InviteCode(code, expiresAt))
 }
 
-fun HouseholdDto.toDomain(id: String): DomainResult<Household> =
-    runCatching { Household(id, members.map { PersonId(it) }) }
-        .fold({ DomainResult.Success(it) }, { invalid() })
+fun HouseholdDto.toDomain(id: String): DomainResult<Household> = runCatching { Household(id, members.map { PersonId(it) }) }
+    .fold({ DomainResult.Success(it) }, { invalid() })

@@ -10,11 +10,7 @@ import javax.imageio.ImageIO
  * A reference is only ever written when [updateRequested] is true, so a missing or different
  * reference can never be accepted by accident.
  */
-internal class SnapshotStore(
-    private val referenceDir: File,
-    private val outputDir: File,
-    private val updateRequested: Boolean,
-) {
+internal class SnapshotStore(private val referenceDir: File, private val outputDir: File, private val updateRequested: Boolean) {
 
     fun verify(name: String, actual: SnapshotImage) {
         val referenceFile = File(referenceDir, "$name.png")

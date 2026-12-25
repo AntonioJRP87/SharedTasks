@@ -8,6 +8,8 @@ import com.antonio.sharedtasks.domain.model.PersonId
 import com.antonio.sharedtasks.domain.model.Responsible
 import com.antonio.sharedtasks.domain.model.Task
 import com.antonio.sharedtasks.domain.result.DomainResult
+import com.antonio.sharedtasks.domain.task.seriesRoot
+import com.antonio.sharedtasks.domain.task.taggedTaskId
 
 /** A task with its activity. */
 data class TaskRecord(
@@ -25,11 +27,17 @@ data class HouseholdContent(
  * The rules of linking, unlinking and deleting an account, as pure functions over [HouseholdContent].
  * The server follows them (spec 006); the fake of the tests applies them as the specification.
  * Every failure is `LinkNotPossible`, so the reason is never revealed.
+ * A deleted task is never carried over, copied or kept: inside its undo window it counts as gone (spec 006, FR-30), and
+ * after it it is only waiting to be purged.
  */
 object LinkPolicy {
     private val notPossible = DomainResult.Failure(DomainError.LinkNotPossible)
 
-    /** One household of two with the tasks of both, each keeping its responsible and its activity (FR-9, FR-11). */
+    /**
+     * One household of two with the tasks of both, each keeping its responsible and its activity (FR-9, FR-11).
+     * When both have a task with the same id, none is lost or overwritten: the owner of the code keeps theirs and the
+     * other person's tasks take their name inside the id (FR-14 of spec 006), the way the server does it.
+     */
     fun link(
         ownerHome: HouseholdContent,
         requesterHome: HouseholdContent,
@@ -41,7 +49,9 @@ object LinkPolicy {
         return DomainResult.Success(
             HouseholdContent(
                 household = Household(newHouseholdId, owners + requesters),
-                tasks = ownerHome.tasks + requesterHome.tasks,
+                tasks = withoutIdClashes(
+                    listOf(owners.single() to ownerHome.tasks, requesters.single() to requesterHome.tasks),
+                ),
             ),
         )
     }
@@ -82,7 +92,26 @@ object LinkPolicy {
         return DomainResult.Success(HouseholdContent(Household(newHouseholdId, listOf(partner)), kept))
     }
 
-    private fun List<TaskRecord>.keptBy(person: PersonId): List<TaskRecord> = mapNotNull { record ->
+    /**
+     * Puts the tasks of several people together. The first keeps its ids. If a later one has a series in common with
+     * what is already there, all its tasks take the suffix of its person; the ids are then different by construction.
+     */
+    private fun withoutIdClashes(sources: List<Pair<PersonId, List<TaskRecord>>>): List<TaskRecord> {
+        val taken = mutableSetOf<String>()
+        return sources.flatMap { (person, tasks) ->
+            val alive = tasks.filter { it.task.deletedAt == null }
+            val clashes = alive.any { seriesRoot(it.task.id) in taken }
+            val placed = if (clashes) {
+                alive.map { it.copy(task = it.task.copy(id = taggedTaskId(it.task.id, person.value))) }
+            } else {
+                alive
+            }
+            taken += placed.map { seriesRoot(it.task.id) }
+            placed
+        }
+    }
+
+    private fun List<TaskRecord>.keptBy(person: PersonId): List<TaskRecord> = filter { it.task.deletedAt == null }.mapNotNull { record ->
         when (val responsible = record.task.responsible) {
             Responsible.Both -> record.copy(task = record.task.copy(responsible = Responsible.Person(person)))
             is Responsible.Person -> record.takeIf { responsible.id == person }
